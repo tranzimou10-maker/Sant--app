@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>صحتي — مساعد الحساسية الغذائية</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="صحتي">
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --surface3: #1f2d45;
+  --border: #1e2d42;
+  --accent: #00d4aa;
+  --accent2: #3b82f6;
+  --accent3: #f59e0b;
+  --danger: #ef4444;
+  --success: #10b981;
+  --text: #e2e8f0;
+  --text-muted: #64748b;
+  --text-dim: #334155;
+  --font: 'Cairo', 'Tajawal', sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --glow: 0 0 20px rgba(0,212,170,0.15);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* ===== SPLASH ===== */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s;}
+#splash.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.splash-logo{width:80px;height:80px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin-bottom:24px;box-shadow:0 0 40px rgba(0,212,170,0.4);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+.splash-title{font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}
+.splash-sub{color:var(--text-muted);font-size:.9rem;margin-bottom:48px;}
+.splash-btn{background:linear-gradient(135deg,var(--accent),#00b894);color:#0a0e1a;border:none;padding:14px 40px;font-family:var(--font);font-size:1rem;font-weight:700;border-radius:50px;cursor:pointer;box-shadow:0 8px 24px rgba(0,212,170,0.35);transition:transform .2s,box-shadow .2s;}
+.splash-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,212,170,0.5);}
+
+/* ===== LAYOUT ===== */
+.app{display:flex;flex-direction:column;min-height:100vh;max-width:480px;margin:0 auto;background:var(--surface);position:relative;}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.topbar-title{font-size:1.1rem;font-weight:700;color:var(--accent);}
+.topbar-right{display:flex;gap:8px;}
+.icon-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+.bottom-nav{display:flex;background:var(--bg);border-top:1px solid var(--border);position:sticky;bottom:0;z-index:100;}
+.nav-item{flex:1;border:none;background:none;color:var(--text-dim);padding:10px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--font);font-size:.6rem;transition:color .2s;border-top:2px solid transparent;}
+.nav-item span:first-child{font-size:1.2rem;}
+.nav-item.active{color:var(--accent);border-top-color:var(--accent);}
+.content{flex:1;overflow-y:auto;padding:16px;padding-bottom:100px;}
+.page{display:none;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===== CARDS ===== */
+.card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+.card-title{font-size:.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.section-title{font-size:1.1rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+
+/* ===== DASHBOARD ===== */
+.dashboard-hero{background:linear-gradient(135deg,#0d2137,#0d1f3c);border:1px solid rgba(0,212,170,.2);border-radius:var(--radius);padding:20px;margin-bottom:12px;position:relative;overflow:hidden;}
+.dashboard-hero::before{content:'';position:absolute;top:-40px;left:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(0,212,170,.08),transparent 70%);pointer-events:none;}
+.health-score{font-size:3rem;font-weight:900;line-height:1;color:var(--accent);}
+.health-label{font-size:.8rem;color:var(--text-muted);margin-top:4px;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center;}
+.stat-num{font-size:1.6rem;font-weight:800;color:var(--accent2);}
+.stat-lbl{font-size:.7rem;color:var(--text-muted);margin-top:2px;}
+
+/* ===== AI CHAT ===== */
+.chat-window{background:var(--surface3);border:1px solid var(--border);border-radius:var(--radius);padding:12px;height:280px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:85%;padding:10px 14px;border-radius:12px;font-size:.85rem;line-height:1.5;}
+.msg.user{background:linear-gradient(135deg,var(--accent2),#2563eb);color:white;margin-right:auto;border-radius:12px 12px 4px 12px;}
+.msg.ai{background:var(--surface2);color:var(--text);border:1px solid var(--border);margin-left:auto;border-radius:12px 12px 12px 4px;}
+.msg.ai .typing{display:flex;gap:4px;align-items:center;}
+.msg.ai .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:bounce .8s infinite;}
+.msg.ai .dot:nth-child(2){animation-delay:.15s;}
+.msg.ai .dot:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.chat-input-row{display:flex;gap:8px;}
+.chat-input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:10px;font-family:var(--font);font-size:.85rem;outline:none;transition:border-color .2s;}
+.chat-input:focus{border-color:var(--accent);}
+.send-btn{background:linear-gradient(135deg,var(--accent),#00b894);color:#0a0e1a;border:none;width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.api-key-setup{background:var(--surface2);border:1px solid rgba(0,212,170,.3);border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+.api-key-input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-family:var(--font);font-size:.82rem;outline:none;margin-top:8px;}
+.api-key-input:focus{border-color:var(--accent);}
+
+/* ===== PROFILE ===== */
+.profile-avatar{width:70px;height:70px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:12px;}
+.field-label{font-size:.75rem;color:var(--text-muted);margin-bottom:5px;margin-top:12px;display:block;}
+.field-input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-family:var(--font);font-size:.85rem;outline:none;transition:border-color .2s;}
+.field-input:focus{border-color:var(--accent);}
+.field-select{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-family:var(--font);font-size:.85rem;outline:none;}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:12px;transition:.3s;cursor:pointer;}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:white;border-radius:50%;transition:.3s;}
+.toggle input:checked+.toggle-slider{background:var(--accent);}
+.toggle input:checked+.toggle-slider::before{transform:translateX(20px);}
+
+/* ===== DIARY ===== */
+.diary-date-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.date-nav-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);padding:6px 12px;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:.8rem;}
+.date-nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.diary-date{font-size:.9rem;font-weight:600;color:var(--text);}
+.symptom-slider-row{margin-bottom:14px;}
+.symptom-slider-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.symptom-name{font-size:.82rem;color:var(--text);}
+.symptom-val{font-size:.82rem;font-weight:700;color:var(--accent);}
+.slider{width:100%;height:4px;-webkit-appearance:none;appearance:none;background:var(--border);border-radius:2px;outline:none;}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 6px rgba(0,212,170,.4);}
+.food-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.food-tag{background:var(--surface);border:1px solid var(--border);color:var(--text-muted);padding:5px 12px;border-radius:20px;font-size:.75rem;cursor:pointer;transition:all .15s;}
+.food-tag.selected{background:rgba(0,212,170,.12);border-color:var(--accent);color:var(--accent);}
+.food-tag-remove{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:var(--danger);}
+
+/* ===== RECIPES ===== */
+.search-bar{position:relative;margin-bottom:14px;}
+.search-input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 40px 10px 14px;border-radius:10px;font-family:var(--font);font-size:.85rem;outline:none;transition:border-color .2s;}
+.search-input:focus{border-color:var(--accent);}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:1rem;}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.chip{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);padding:5px 12px;border-radius:20px;font-size:.72rem;cursor:pointer;transition:all .15s;}
+.chip.active{background:rgba(0,212,170,.12);border-color:var(--accent);color:var(--accent);}
+.recipe-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;cursor:pointer;transition:all .2s;}
+.recipe-card:hover{border-color:var(--accent);box-shadow:var(--glow);}
+.recipe-title{font-size:.9rem;font-weight:700;margin-bottom:6px;}
+.recipe-badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.rbadge{padding:3px 8px;border-radius:12px;font-size:.68rem;font-weight:600;}
+.rbadge.gf{background:rgba(16,185,129,.15);color:#10b981;}
+.rbadge.lf{background:rgba(59,130,246,.15);color:#3b82f6;}
+.rbadge.vg{background:rgba(245,158,11,.15);color:#f59e0b;}
+.rbadge.hp{background:rgba(239,68,68,.15);color:#ef4444;}
+.recipe-meta{font-size:.72rem;color:var(--text-muted);}
+.recipe-detail{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:10px;display:none;}
+.recipe-detail.open{display:block;animation:fadeIn .3s ease;}
+.recipe-step{display:flex;gap:10px;margin-bottom:10px;}
+.step-num{width:24px;height:24px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#0a0e1a;flex-shrink:0;}
+.step-text{font-size:.82rem;color:var(--text);line-height:1.5;padding-top:2px;}
+
+/* ===== PRODUCT CHECKER ===== */
+.product-input-row{display:flex;gap:8px;margin-bottom:14px;}
+.product-input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:10px;font-family:var(--font);font-size:.85rem;outline:none;}
+.product-input:focus{border-color:var(--accent);}
+.check-btn{background:linear-gradient(135deg,var(--accent2),#2563eb);color:white;border:none;padding:10px 16px;border-radius:10px;font-family:var(--font);font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+.product-result{border-radius:var(--radius);padding:14px;margin-bottom:10px;border:1px solid;}
+.product-result.safe{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.3);}
+.product-result.warn{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);}
+.product-result.danger{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);}
+.result-title{font-size:.95rem;font-weight:700;margin-bottom:6px;}
+.result-details{font-size:.8rem;color:var(--text-muted);line-height:1.6;}
+.allergen-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.allergen-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;font-size:.75rem;}
+.allergen-item.has{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.06);}
+.allergen-item.free{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.06);}
+.allergen-icon{font-size:1.1rem;margin-bottom:3px;}
+
+/* ===== SYMPTOM CHECKER ===== */
+.symptom-check-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;transition:all .15s;}
+.symptom-check-item:hover{border-color:var(--accent2);}
+.symptom-check-item.selected{background:rgba(59,130,246,.08);border-color:var(--accent2);}
+.sym-check{width:22px;height:22px;border:2px solid var(--border);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.symptom-check-item.selected .sym-check{background:var(--accent2);border-color:var(--accent2);}
+.sym-label{font-size:.85rem;}
+.analysis-result{border-radius:var(--radius);padding:16px;border:1px solid;margin-top:12px;display:none;}
+.analysis-result.open{display:block;animation:fadeIn .3s ease;}
+
+/* ===== BUTTONS ===== */
+.btn{border:none;border-radius:var(--radius-sm);font-family:var(--font);font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#00b894);color:#0a0e1a;width:100%;padding:13px;font-size:.9rem;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,212,170,.3);}
+.btn-secondary{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);padding:10px 16px;font-size:.82rem;}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:var(--danger);width:100%;padding:11px;font-size:.85rem;}
+
+/* ===== ACHIEVEMENTS ===== */
+.achievement{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:8px;}
+.achievement.unlocked{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.06);}
+.ach-icon{font-size:2rem;flex-shrink:0;}
+.ach-title{font-size:.85rem;font-weight:700;}
+.ach-desc{font-size:.72rem;color:var(--text-muted);}
+.ach-locked{opacity:.4;filter:grayscale(1);}
+
+/* ===== CHARTS ===== */
+.chart-wrap{background:var(--surface);border-radius:10px;padding:12px;margin-top:8px;}
+
+/* ===== TOAST ===== */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--accent);color:var(--text);padding:10px 20px;border-radius:20px;font-size:.82rem;opacity:0;transition:all .3s;pointer-events:none;z-index:9000;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ===== MISC ===== */
+.no-data{text-align:center;color:var(--text-muted);font-size:.82rem;padding:24px;font-style:italic;}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+.badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.badge{padding:4px 10px;border-radius:12px;font-size:.72rem;font-weight:600;}
+.badge-green{background:rgba(16,185,129,.15);color:#10b981;}
+.badge-red{background:rgba(239,68,68,.15);color:#ef4444;}
+.badge-blue{background:rgba(59,130,246,.15);color:#3b82f6;}
+.badge-yellow{background:rgba(245,158,11,.15);color:#f59e0b;}
+
+/* ===== MOOD RATING ===== */
+.mood-row{display:flex;justify-content:space-between;gap:6px;margin-top:8px;}
+.mood-btn{flex:1;background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:10px 4px;cursor:pointer;font-size:1.3rem;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.mood-btn span{font-size:.6rem;color:var(--text-muted);}
+.mood-btn.selected{border-color:var(--accent);background:rgba(0,212,170,.1);transform:scale(1.05);}
+
+/* ===== WATER TRACKER ===== */
+.water-track{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center;}
+.water-cup{width:36px;height:36px;border:2px solid var(--border);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all .2s;background:var(--surface);}
+.water-cup.filled{background:rgba(59,130,246,.2);border-color:var(--accent2);}
+.water-goal{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.water-progress{height:6px;background:var(--border);border-radius:3px;margin-top:8px;overflow:hidden;}
+.water-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px;transition:width .4s;}
+
+/* ===== SLEEP TRACKER ===== */
+.sleep-row{display:flex;gap:8px;align-items:center;margin-top:8px;}
+.sleep-input{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:var(--font);font-size:.85rem;outline:none;text-align:center;}
+.sleep-quality-row{display:flex;gap:6px;margin-top:8px;}
+.sleep-q-btn{flex:1;background:var(--surface);border:2px solid var(--border);border-radius:8px;padding:8px;cursor:pointer;font-size:.72rem;text-align:center;color:var(--text-muted);transition:all .2s;}
+.sleep-q-btn.selected{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,.08);}
+
+/* ===== HEALTH CALENDAR ===== */
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.cal-nav{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;}
+.cal-month-label{font-size:.9rem;font-weight:700;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-day-header{text-align:center;font-size:.62rem;color:var(--text-muted);padding:4px 0;}
+.cal-day{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.68rem;cursor:pointer;transition:all .15s;border:1px solid transparent;}
+.cal-day.empty{background:transparent;cursor:default;}
+.cal-day.today{border-color:var(--accent);}
+.cal-day.great{background:rgba(16,185,129,.25);color:#10b981;}
+.cal-day.good{background:rgba(0,212,170,.15);color:var(--accent);}
+.cal-day.average{background:rgba(245,158,11,.2);color:#f59e0b;}
+.cal-day.hard{background:rgba(239,68,68,.2);color:#ef4444;}
+.cal-day.no-data{background:var(--surface2);color:var(--text-dim);}
+.cal-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center;}
+.cal-legend-item{display:flex;align-items:center;gap:4px;font-size:.65rem;color:var(--text-muted);}
+.cal-legend-dot{width:10px;height:10px;border-radius:3px;}
+
+/* ===== TRIGGER DETECTION ===== */
+.trigger-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+.trigger-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.trigger-food{font-size:.9rem;font-weight:700;color:var(--text);}
+.trigger-confidence{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:10px;}
+.conf-high{background:rgba(239,68,68,.15);color:#ef4444;}
+.conf-medium{background:rgba(245,158,11,.15);color:#f59e0b;}
+.conf-low{background:rgba(59,130,246,.15);color:#3b82f6;}
+.trigger-symptom{font-size:.78rem;color:var(--text-muted);margin-bottom:6px;}
+.trigger-bar-wrap{background:var(--surface);border-radius:4px;height:5px;overflow:hidden;}
+.trigger-bar{height:100%;border-radius:4px;transition:width .6s;}
+.trigger-stats{display:flex;gap:12px;margin-top:8px;font-size:.72rem;color:var(--text-muted);}
+.trigger-stat strong{color:var(--text);}
+
+/* ===== DOCTOR REPORT ===== */
+.report-section{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+.report-toggle-row{display:flex;justify-content:space-between;align-items:center;}
+.report-btn{background:linear-gradient(135deg,var(--accent2),#7c3aed);color:white;border:none;width:100%;padding:14px;border-radius:var(--radius-sm);font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;}
+.report-preview{background:white;color:#1a1a2e;border-radius:8px;padding:16px;margin-top:12px;font-size:.75rem;line-height:1.7;display:none;direction:rtl;}
+.report-preview.open{display:block;}
+.report-preview h2{font-size:1rem;color:#2563eb;margin-bottom:8px;border-bottom:2px solid #e5e7eb;padding-bottom:6px;}
+.report-preview h3{font-size:.82rem;color:#374151;margin:10px 0 4px;}
+.report-preview table{width:100%;border-collapse:collapse;margin:6px 0;font-size:.72rem;}
+.report-preview th{background:#f3f4f6;padding:4px 6px;text-align:right;border:1px solid #e5e7eb;}
+.report-preview td{padding:4px 6px;border:1px solid #e5e7eb;}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">🌿</div>
+  <div class="splash-title">صحتي</div>
+  <div class="splash-sub">مساعدك الذكي للحساسية الغذائية</div>
+  <button class="splash-btn" onclick="enterApp()">ابدأ الآن ←</button>
+</div>
+
+<div class="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">🏠 لوحة القيادة</div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="pwa-install-btn" style="display:none;" onclick="installPWA()" title="تثبيت التطبيق">📲</button>
+      <button class="icon-btn" onclick="showPage('recipes')" title="الوصفات">🍳</button>
+      <button class="icon-btn" onclick="showPage('symptoms')" title="محلل الأعراض">🩺</button>
+      <button class="icon-btn" onclick="showPage('achievements')" title="الإنجازات">🏆</button>
+      <button class="icon-btn" onclick="showPage('profile')" title="الملف الشخصي">👤</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ======= DASHBOARD ======= -->
+    <div class="page active" id="page-dashboard">
+      <div class="dashboard-hero">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div style="font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:4px;">مؤشر صحتك اليوم</div>
+            <div class="health-score" id="health-score">—</div>
+            <div class="health-label" id="health-label">سجّل أعراضك لتحديث المؤشر</div>
+          </div>
+          <div style="font-size:3rem;">🌿</div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="font-size:.72rem;color:rgba(255,255,255,.4);margin-bottom:4px;">آخر وجبة مسجلة</div>
+          <div style="font-size:.82rem;color:rgba(255,255,255,.8);" id="last-meal">—</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-clean-days">0</div>
+          <div class="stat-lbl">يوم بدون أعراض 🎯</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-streak">0</div>
+          <div class="stat-lbl">سلسلة التسجيل 🔥</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-entries">0</div>
+          <div class="stat-lbl">تسجيل في المفكرة 📝</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-checked">0</div>
+          <div class="stat-lbl">منتج تم فحصه 🔍</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 الأعراض — آخر 7 أيام</div>
+        <div class="chart-wrap"><canvas id="weekChart" height="120"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏆 آخر الإنجازات</div>
+        <div id="latest-achievements"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🍽️ وجبة اليوم المقترحة</div>
+        <div id="daily-recipe" style="font-size:.85rem;line-height:1.6;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 تحليل الشهر</div>
+        <div id="dash-monthly-analysis" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+      </div>
+
+      <div class="card" style="cursor:pointer;" onclick="showPage('triggers')">
+        <div class="card-title">🔬 آخر تحليل المحفزات</div>
+        <div id="dash-triggers-preview" style="font-size:.82rem;color:var(--text-muted);">اضغط لعرض المحفزات الغذائية المكتشفة →</div>
+      </div>
+
+      <div class="card" style="cursor:pointer;" onclick="showPage('calendar')">
+        <div class="card-title">📅 التقويم الصحي</div>
+        <div id="dash-cal-preview" style="font-size:.82rem;color:var(--text-muted);">اضغط لعرض شهرك الصحي بالألوان →</div>
+      </div>
+    </div>
+
+    <!-- ======= AI ASSISTANT ======= -->
+    <div class="page" id="page-ai">
+      <div class="section-title">🤖 المساعد الذكي</div>
+
+      <div class="api-key-setup" id="api-setup-card">
+        <div style="font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:4px;">🔑 إعداد Claude AI</div>
+        <div style="font-size:.72rem;color:var(--text-muted);line-height:1.5;margin-bottom:8px;">أدخل مفتاح API ديالك من <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent);">console.anthropic.com</a> للحصول على تحليل ذكي حقيقي.</div>
+        <input type="password" class="api-key-input" id="api-key-input" placeholder="sk-ant-api03-…">
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn btn-primary" style="padding:10px;" onclick="saveApiKey()">💾 حفظ</button>
+          <button class="btn btn-secondary" onclick="toggleApiSetup()">إخفاء</button>
+        </div>
+      </div>
+
+      <div class="chat-window" id="chat-window">
+        <div class="msg ai">مرحباً! 👋 أنا مساعدك الذكي للحساسية الغذائية. يمكنني تحليل أعراضك، اقتراح وجبات آمنة، وإجابة أسئلتك الصحية. بماذا تريد أن تبدأ؟</div>
+      </div>
+
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chat-input" placeholder="اكتب سؤالك أو أعراضك..." onkeydown="if(event.key==='Enter')sendMessage()">
+        <button class="send-btn" onclick="sendMessage()">↑</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:8px;">اقتراحات سريعة:</div>
+        <div class="filter-chips">
+          <div class="chip" onclick="quickPrompt('كلت القمح واليوم عندي انتفاخ وإسهال — شنو التشخيص المحتمل؟')">انتفاخ بعد القمح</div>
+          <div class="chip" onclick="quickPrompt('شنو الأكلات الآمنة لمريض السيلياك في المطعم؟')">وجبات آمنة</div>
+          <div class="chip" onclick="quickPrompt('شرح لي الفرق بين السيلياك وحساسية الغلوتين')">سيلياك vs غلوتين</div>
+          <div class="chip" onclick="quickPrompt('عندي تعب وفقر دم وإسهال مزمن — شنو ممكن يكون؟')">تعب وفقر دم</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= DIARY ======= -->
+    <div class="page" id="page-diary">
+      <div class="diary-date-row">
+        <button class="date-nav-btn" onclick="changeDiaryDate(-1)">◀</button>
+        <div class="diary-date" id="diary-date-label"></div>
+        <button class="date-nav-btn" onclick="changeDiaryDate(1)">▶</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🍽️ ماذا أكلت اليوم؟</div>
+        <input type="text" class="field-input" id="diary-food-input" placeholder="اكتب اسم الأكلة واضغط Enter" onkeydown="if(event.key==='Enter')addFoodTag()">
+        <div class="food-tags" id="food-tags"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 شدة الأعراض (0 = لا شيء، 10 = شديد جداً)</div>
+        <div class="symptom-slider-row">
+          <div class="symptom-slider-label"><span class="symptom-name">💨 انتفاخ وغازات</span><span class="symptom-val" id="v-bloating">0</span></div>
+          <input type="range" class="slider" id="s-bloating" min="0" max="10" value="0" oninput="updateSlider('bloating',this.value)">
+        </div>
+        <div class="symptom-slider-row">
+          <div class="symptom-slider-label"><span class="symptom-name">🚽 إسهال / إمساك</span><span class="symptom-val" id="v-diarrhea">0</span></div>
+          <input type="range" class="slider" id="s-diarrhea" min="0" max="10" value="0" oninput="updateSlider('diarrhea',this.value)">
+        </div>
+        <div class="symptom-slider-row">
+          <div class="symptom-slider-label"><span class="symptom-name">😣 ألم وتشنجات</span><span class="symptom-val" id="v-cramps">0</span></div>
+          <input type="range" class="slider" id="s-cramps" min="0" max="10" value="0" oninput="updateSlider('cramps',this.value)">
+        </div>
+        <div class="symptom-slider-row">
+          <div class="symptom-slider-label"><span class="symptom-name">😴 تعب وإرهاق</span><span class="symptom-val" id="v-fatigue">0</span></div>
+          <input type="range" class="slider" id="s-fatigue" min="0" max="10" value="0" oninput="updateSlider('fatigue',this.value)">
+        </div>
+        <div class="symptom-slider-row">
+          <div class="symptom-slider-label"><span class="symptom-name">🌡️ صداع</span><span class="symptom-val" id="v-headache">0</span></div>
+          <input type="range" class="slider" id="s-headache" min="0" max="10" value="0" oninput="updateSlider('headache',this.value)">
+        </div>
+      </div>
+
+      <!-- MOOD RATING -->
+      <div class="card">
+        <div class="card-title">😊 كيف كان يومك؟</div>
+        <div class="mood-row">
+          <div class="mood-btn" id="mood-great" onclick="selectMood('great')">😊<span>ممتاز</span></div>
+          <div class="mood-btn" id="mood-good" onclick="selectMood('good')">🙂<span>جيد</span></div>
+          <div class="mood-btn" id="mood-average" onclick="selectMood('average')">😐<span>متوسط</span></div>
+          <div class="mood-btn" id="mood-hard" onclick="selectMood('hard')">😞<span>صعب</span></div>
+        </div>
+      </div>
+
+      <!-- WATER TRACKER -->
+      <div class="card">
+        <div class="card-title">💧 تتبع الماء</div>
+        <div class="water-goal">
+          <span style="font-size:.8rem;color:var(--text-muted);">الهدف: 8 أكواب يومياً</span>
+          <span style="font-size:.85rem;font-weight:700;color:var(--accent2);" id="water-count-label">0 / 8</span>
+        </div>
+        <div class="water-track" id="water-cups"></div>
+        <div class="water-progress"><div class="water-progress-fill" id="water-progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <!-- SLEEP TRACKER -->
+      <div class="card">
+        <div class="card-title">😴 تتبع النوم</div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div style="flex:1;">
+            <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:4px;">عدد الساعات</div>
+            <input type="number" class="sleep-input" id="sleep-hours" placeholder="7" min="0" max="24" step="0.5">
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:4px;">جودة النوم</div>
+            <div class="sleep-quality-row">
+              <div class="sleep-q-btn" id="slq-good" onclick="selectSleepQ('good')">😴 جيد</div>
+              <div class="sleep-q-btn" id="slq-average" onclick="selectSleepQ('average')">😶 متوسط</div>
+              <div class="sleep-q-btn" id="slq-bad" onclick="selectSleepQ('bad')">😩 سيء</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📝 ملاحظات إضافية</div>
+        <textarea class="field-input" id="diary-notes" placeholder="أي ملاحظات عن يومك..." rows="3" style="resize:vertical;"></textarea>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveDiary()">💾 حفظ يوم اليوم</button>
+
+      <div style="margin-top:16px;">
+        <div class="card-title" style="margin-bottom:10px;">📈 إحصائيات الشهر</div>
+        <div class="chart-wrap"><canvas id="monthChart" height="120"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ======= RECIPES ======= -->
+    <div class="page" id="page-recipes">
+      <div class="section-title">🍳 المطبخ الصحي</div>
+      <div class="search-bar">
+        <input type="text" class="search-input" id="recipe-search" placeholder="ابحث عن وصفة..." oninput="filterRecipes()">
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="filter-chips" id="recipe-filters">
+        <div class="chip active" data-filter="all" onclick="setRecipeFilter('all',this)">الكل</div>
+        <div class="chip" data-filter="gf" onclick="setRecipeFilter('gf',this)">✅ بدون غلوتين</div>
+        <div class="chip" data-filter="lf" onclick="setRecipeFilter('lf',this)">✅ بدون لاكتوز</div>
+        <div class="chip" data-filter="vg" onclick="setRecipeFilter('vg',this)">🌱 نباتي</div>
+        <div class="chip" data-filter="hp" onclick="setRecipeFilter('hp',this)">💪 بروتين عالي</div>
+      </div>
+      <div id="recipes-list"></div>
+    </div>
+
+    <!-- ======= PRODUCT CHECKER ======= -->
+    <div class="page" id="page-checker">
+      <div class="section-title">🔍 فحص المنتجات</div>
+      <div class="product-input-row">
+        <input type="text" class="product-input" id="product-input" placeholder="اسم المنتج (مثال: بسكويت أوريو)" onkeydown="if(event.key==='Enter')checkProduct()">
+        <button class="check-btn" onclick="checkProduct()">فحص</button>
+      </div>
+      <div id="product-result"></div>
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title">💡 مؤخراً تم فحصها</div>
+        <div id="recent-checks"></div>
+      </div>
+    </div>
+
+    <!-- ======= SYMPTOM CHECKER ======= -->
+    <div class="page" id="page-symptoms">
+      <div class="section-title">🩺 محلل الأعراض</div>
+      <div class="card">
+        <div class="card-title">اختر الأعراض الموجودة لديك</div>
+        <div id="symptom-list"></div>
+        <button class="btn btn-primary" style="margin-top:10px;" onclick="analyzeSymptoms()">🔬 تحليل الأعراض</button>
+      </div>
+      <div class="analysis-result" id="analysis-result"></div>
+    </div>
+
+    <!-- ======= ACHIEVEMENTS ======= -->
+    <div class="page" id="page-achievements">
+      <div class="section-title">🏆 الإنجازات والنقاط</div>
+      <div class="card" style="text-align:center;background:linear-gradient(135deg,#0d2137,#0d1f3c);border-color:rgba(245,158,11,.3);">
+        <div style="font-size:2.5rem;font-weight:900;color:var(--accent3);" id="total-points">0</div>
+        <div style="font-size:.8rem;color:var(--text-muted);">نقطة مجموع</div>
+      </div>
+      <div id="achievements-list"></div>
+    </div>
+
+    <!-- ======= HEALTH CALENDAR ======= -->
+    <div class="page" id="page-calendar">
+      <div class="section-title">&#128197; التقويم الصحي</div>
+      <div class="card">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="changeCalMonth(-1)">&#9664;</button>
+          <div class="cal-month-label" id="cal-month-label"></div>
+          <button class="cal-nav" onclick="changeCalMonth(1)">&#9654;</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-day-header">أح</div>
+          <div class="cal-day-header">اث</div>
+          <div class="cal-day-header">ثل</div>
+          <div class="cal-day-header">أر</div>
+          <div class="cal-day-header">خم</div>
+          <div class="cal-day-header">جم</div>
+          <div class="cal-day-header">سب</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend">
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(16,185,129,.5);"></div>ممتاز</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(0,212,170,.4);"></div>جيد</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(245,158,11,.4);"></div>متوسط</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(239,68,68,.4);"></div>صعب</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--surface2);border:1px solid var(--border);"></div>بدون بيانات</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">&#128202; ملخص الشهر</div>
+        <div id="cal-summary"></div>
+      </div>
+    </div>
+
+    <!-- ======= TRIGGER DETECTION ======= -->
+    <div class="page" id="page-triggers">
+      <div class="section-title">&#128300; اكتشاف المحفزات</div>
+      <div class="card" style="background:linear-gradient(135deg,rgba(239,68,68,.06),rgba(245,158,11,.04));border-color:rgba(239,68,68,.2);">
+        <div style="font-size:.82rem;color:var(--text-muted);line-height:1.6;">&#129504; يحلل التطبيق تلقائياً العلاقة بين ما تأكله وأعراضك. كلما سجّلت أكثر، كلما كانت النتائج أدق.</div>
+      </div>
+      <div id="triggers-list">
+        <div class="no-data">سجّل على الأقل 7 أيام في المفكرة لاكتشاف المحفزات &#128221;</div>
+      </div>
+      <div class="card" style="margin-top:4px;">
+        <div class="card-title">&#128737; الأطعمة الآمنة</div>
+        <div id="safe-foods-list"><div class="no-data" style="padding:12px;">لا توجد بيانات كافية بعد</div></div>
+      </div>
+    </div>
+
+    <!-- ======= DOCTOR REPORT ======= -->
+    <div class="page" id="page-report">
+      <div class="section-title">&#128196; تقرير للطبيب</div>
+      <div class="card">
+        <div style="font-size:.82rem;color:var(--text-muted);line-height:1.6;margin-bottom:12px;">&#128203; أنشئ تقريراً شاملاً بأعراضك ووجباتك وإحصائياتك لمشاركته مع طبيبك.</div>
+        <div class="report-section">
+          <div class="report-toggle-row">
+            <span style="font-size:.85rem;">&#128197; فترة التقرير</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+            <div class="chip active" id="rep-7" onclick="setReportPeriod(7,this)">7 أيام</div>
+            <div class="chip" id="rep-14" onclick="setReportPeriod(14,this)">14 يوم</div>
+            <div class="chip" id="rep-30" onclick="setReportPeriod(30,this)">30 يوم</div>
+          </div>
+        </div>
+        <div class="report-section">
+          <div style="font-size:.8rem;font-weight:700;margin-bottom:8px;">اختر ما يتضمنه التقرير:</div>
+          <div class="toggle-row">
+            <span style="font-size:.82rem;">الأعراض اليومية</span>
+            <label class="toggle"><input type="checkbox" id="rep-symptoms" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span style="font-size:.82rem;">الوجبات المسجلة</span>
+            <label class="toggle"><input type="checkbox" id="rep-meals" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span style="font-size:.82rem;">النوم والماء</span>
+            <label class="toggle"><input type="checkbox" id="rep-sleep-water" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span style="font-size:.82rem;">المحفزات المكتشفة</span>
+            <label class="toggle"><input type="checkbox" id="rep-triggers" checked><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+        <button class="report-btn" onclick="generateReport()">&#128196; إنشاء التقرير وعرضه</button>
+        <button class="report-btn" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:8px;" onclick="printReport()">&#128424; طباعة / حفظ PDF</button>
+      </div>
+      <div class="report-preview" id="report-preview"></div>
+    </div>
+
+    <!-- ======= PROFILE ======= -->
+    <div class="page" id="page-profile">
+      <div class="section-title">👤 الملف الصحي</div>
+      <div class="card" style="text-align:center;">
+        <div class="profile-avatar" style="margin:0 auto;">🧑</div>
+        <div style="font-size:1rem;font-weight:700;" id="profile-name-display">مستخدم جديد</div>
+      </div>
+      <div class="card">
+        <div class="card-title">المعلومات الشخصية</div>
+        <label class="field-label">الاسم</label>
+        <input type="text" class="field-input" id="p-name" placeholder="اسمك">
+        <label class="field-label">العمر</label>
+        <input type="number" class="field-input" id="p-age" placeholder="العمر بالسنوات">
+        <label class="field-label">الوزن (كغ)</label>
+        <input type="number" class="field-input" id="p-weight" placeholder="الوزن">
+        <label class="field-label">الطول (سم)</label>
+        <input type="number" class="field-input" id="p-height" placeholder="الطول">
+      </div>
+      <div class="card">
+        <div class="card-title">نوع الحساسية / التشخيص</div>
+        <div id="allergy-toggles"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔑 Claude API Key</div>
+        <input type="password" class="field-input" id="p-apikey" placeholder="sk-ant-…">
+        <div style="font-size:.7rem;color:var(--text-muted);margin-top:6px;line-height:1.5;">المفتاح يُحفظ محلياً في جهازك فقط.</div>
+      </div>
+      <button class="btn btn-primary" onclick="saveProfile()">💾 حفظ الملف الصحي</button>
+      <div style="margin-top:8px;">
+        <button class="btn btn-danger" onclick="clearAllData()">🗑 مسح جميع البيانات</button>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+      <span>🏠</span><span>الرئيسية</span>
+    </button>
+    <button class="nav-item" onclick="showPage('diary')" id="nav-diary">
+      <span>📝</span><span>المفكرة</span>
+    </button>
+    <button class="nav-item" onclick="showPage('triggers')" id="nav-triggers">
+      <span>🔬</span><span>المحفزات</span>
+    </button>
+    <button class="nav-item" onclick="showPage('calendar')" id="nav-calendar">
+      <span>📅</span><span>التقويم</span>
+    </button>
+    <button class="nav-item" onclick="showPage('ai')" id="nav-ai">
+      <span>🤖</span><span>المساعد</span>
+    </button>
+    <button class="nav-item" onclick="showPage('checker')" id="nav-checker">
+      <span>🔍</span><span>فحص</span>
+    </button>
+    <button class="nav-item" onclick="showPage('report')" id="nav-report">
+      <span>📄</span><span>طبيب</span>
+    </button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ======================== DATA ========================
+const STORAGE = 'healthapp_';
+const ALLERGEN_TYPES = [
+  {id:'celiac', label:'مرض السيلياك'},
+  {id:'gluten', label:'حساسية الغلوتين'},
+  {id:'lactose', label:'عدم تحمل اللاكتوز'},
+  {id:'nuts', label:'حساسية المكسرات'},
+  {id:'eggs', label:'حساسية البيض'},
+  {id:'fish', label:'حساسية الأسماك'},
+];
+
+const SYMPTOMS_LIST = [
+  {id:'bloating', label:'💨 انتفاخ وغازات في البطن'},
+  {id:'diarrhea', label:'🚽 إسهال أو إمساك'},
+  {id:'cramps', label:'😣 تقلصات وآلام بالبطن'},
+  {id:'itch', label:'🌸 حكة أو طفح جلدي أو تورم'},
+  {id:'breathing', label:'🫁 ضيق حاد في التنفس'},
+  {id:'fatigue', label:'😴 تعب وإرهاق مستمر'},
+  {id:'headache', label:'🌡️ صداع متكرر'},
+  {id:'nausea', label:'🤢 غثيان أو قيء'},
+];
+
+const RECIPES = [
+  {id:'r1', title:'خبز الكينوا المنزلي', tags:['gf','lf','vg'], time:'50 دقيقة', difficulty:'سهل',
+   ingredients:['2 كوب كينوا منقوعة','½ كوب ماء','2 م.ك زيت زيتون','1 م.ص ملح','1 م.ص بيكنج بودر'],
+   steps:['انقع الكينوا ليلة كاملة ثم صفّها جيداً.','اخلط الكينوا مع الماء وزيت الزيتون والملح والبيكنج بودر في الخلاط حتى تحصل على قوام ناعم.','اسكب الخليط في قالب مبطن بورق الزبدة.','اخبز على 180° لمدة 40 دقيقة حتى يتحمر السطح.']},
+  {id:'r2', title:'شوربة العدس الذهبية', tags:['gf','lf','vg','hp'], time:'30 دقيقة', difficulty:'سهل',
+   ingredients:['1 كوب عدس أحمر','1 بصلة مفرومة','2 فص ثوم','1 جزر','كمون + ملح','4 أكواب ماء'],
+   steps:['قلّب البصل والثوم بزيت الزيتون حتى يذبل.','أضف العدس والجزر والتوابل والماء.','اترك يغلي 20 دقيقة.','اخلط بالخلاط للحصول على قوام ناعم.']},
+  {id:'r3', title:'بودينغ جوز الهند', tags:['gf','lf','vg'], time:'20 دقيقة', difficulty:'سهل',
+   ingredients:['2 كوب حليب جوز هند','3 م.ك نشا ذرة','2 م.ك عسل','1 م.ص ماء زهر'],
+   steps:['أذب النشا في حليب جوز الهند على البارد.','أضف العسل وارفع على نار متوسطة مع التقليب.','حين يتماسك أضف ماء الزهر.','صب في كؤوس وضع في الثلاجة ساعتين.']},
+  {id:'r4', title:'أرز بالدجاج والخضار', tags:['gf','lf','hp'], time:'45 دقيقة', difficulty:'متوسط',
+   ingredients:['1 كوب أرز بسمتي','200غ صدر دجاج','جزر + كوسة + فلفل','ملح + كركم + كمون','زيت زيتون'],
+   steps:['قطّع الدجاج والخضار إلى مكعبات صغيرة.','قلّب الدجاج في الزيت حتى يتحمر.','أضف الخضار والتوابل وقلّب دقيقتين.','أضف الأرز والماء (ضعف حجم الأرز) واترك ينضج 20 دقيقة.']},
+  {id:'r5', title:'سلطة الكينوا بالحمص', tags:['gf','lf','vg','hp'], time:'25 دقيقة', difficulty:'سهل',
+   ingredients:['1 كوب كينوا مطبوخة','علبة حمص مصفّى','طماطم + خيار + بقدونس','ليمون + زيت زيتون + ملح'],
+   steps:['اطبخ الكينوا وأبردها.','امزج الحمص مع الخضار المقطعة.','أضف الكينوا والتتبيلة.','اخلط وقدّم بارداً.']},
+  {id:'r6', title:'عصيدة الذرة بالعسل', tags:['gf','lf','vg'], time:'15 دقيقة', difficulty:'سهل',
+   ingredients:['1 كوب دقيق ذرة','2 كوب ماء أو حليب لوز','2 م.ك عسل','قرفة للتزيين'],
+   steps:['اغلي الماء أو حليب اللوز.','أضف دقيق الذرة مع التقليب المستمر.','اخفض النار وقلّب 8 دقائق حتى يتماسك.','صب في طبق وأضف العسل والقرفة.']},
+  {id:'r7', title:'بيض مخفوق بالخضار', tags:['gf','lf','hp'], time:'15 دقيقة', difficulty:'سهل',
+   ingredients:['3 بيض','فلفل ملون + سبانخ','ملح + فلفل أسود','زيت زيتون'],
+   steps:['اخفق البيض مع الملح والفلفل.','قلّب الخضار في الزيت دقيقتين.','أضف البيض وقلّب حتى ينضج.','قدّم ساخناً.']},
+  {id:'r8', title:'حساء الطماطم الكريمي (بدون لاكتوز)', tags:['gf','lf','vg'], time:'35 دقيقة', difficulty:'سهل',
+   ingredients:['4 طماطم كبيرة','1 بصلة','2 فص ثوم','½ كوب حليب جوز هند','ريحان + ملح + فلفل'],
+   steps:['اشوِ الطماطم والبصل والثوم في الفرن 20 دقيقة.','انقل إلى الخلاط مع حليب جوز الهند والتوابل.','اخلط حتى تحصل على قوام ناعم.','سخّن وقدّم بورق ريحان طازج.']},
+  {id:'r9', title:'فطائر الموز والبيض', tags:['gf','lf','hp'], time:'15 دقيقة', difficulty:'سهل',
+   ingredients:['2 موز ناضج','2 بيض','¼ م.ص بيكنج بودر','قرفة وعسل للتقديم'],
+   steps:['هرّس الموز جيداً بالشوكة.','أضف البيض والبيكنج بودر واخلط.','اشوِ ملاعق على مقلاة بزيت خفيف.','قدّم مع عسل وقرفة.']},
+  {id:'r10', title:'دجاج مشوي بالليمون والأعشاب', tags:['gf','lf','hp'], time:'60 دقيقة', difficulty:'متوسط',
+   ingredients:['500غ دجاج كامل مقطع','ليمون + ثوم + إكليل الجبل','زيت زيتون + ملح + فلفل'],
+   steps:['تبّل الدجاج بالليمون والثوم والأعشاب وزيت الزيتون.','اترك يتبّل ساعة في الثلاجة.','اشوِ في الفرن على 200° لمدة 40-45 دقيقة.','قدّم مع سلطة خضراء.']},
+  {id:'r11', title:'حلوى تمر اللوز (بدون سكر مضاف)', tags:['gf','lf','vg'], time:'20 دقيقة', difficulty:'سهل',
+   ingredients:['200غ تمر منزوع النوى','100غ لوز','2 م.ك كاكاو طبيعي','جوز الهند المجفف للتغطية'],
+   steps:['اخلط التمر في الخلاط حتى يصبح عجينة.','أضف اللوز والكاكاو واخلط.','كوّن كرات صغيرة.','دحرج في جوز الهند وضع في الثلاجة.']},
+  {id:'r12', title:'سمك مشوي بالخضار', tags:['gf','lf','hp'], time:'30 دقيقة', difficulty:'سهل',
+   ingredients:['300غ فيليه سمك','ليمون + ثوم + كزبرة','كوسة + جزر','زيت زيتون + ملح'],
+   steps:['تبّل السمك بالليمون والثوم والكزبرة.','اشوِ الخضار في الفرن 15 دقيقة.','أضف السمك واشوِ 12-15 دقيقة إضافية.','قدّم فوراً مع شريحة ليمون.']},
+];
+
+const PRODUCTS_DB = {
+  // حبوب وخبز
+  'اوريو':{safe:false,warning:true,name:'بسكويت أوريو',allergens:{gluten:true,lactose:true,nuts:false,eggs:false},notes:'يحتوي قمح ومشتقات الألبان.',ibs:true},
+  'oreo':{safe:false,warning:true,name:'بسكويت أوريو',allergens:{gluten:true,lactose:true,nuts:false,eggs:false},notes:'يحتوي قمح ومشتقات الألبان.',ibs:true},
+  'خبز':{safe:false,warning:false,name:'خبز القمح',allergens:{gluten:true,lactose:false,nuts:false,eggs:false},notes:'يحتوي الغلوتين. غير مناسب للسيلياك.',ibs:true},
+  'خبز الذرة':{safe:true,warning:false,name:'خبز الذرة',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'خالٍ من الغلوتين إذا كان معتمداً.',ibs:false},
+  'خبز الأرز':{safe:true,warning:false,name:'خبز الأرز',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن للسيلياك.',ibs:false},
+  'باستا':{safe:false,warning:false,name:'باستا القمح',allergens:{gluten:true,lactose:false,nuts:false,eggs:false},notes:'تحتوي غلوتين. استخدم باستا الأرز بديلاً.',ibs:true},
+  'باستا الأرز':{safe:true,warning:false,name:'باستا الأرز',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. بديل ممتاز للسيلياك.',ibs:false},
+  'شوفان':{safe:false,warning:true,name:'شوفان',allergens:{gluten:true,lactose:false,nuts:false,eggs:false},notes:'قد يحتوي آثار غلوتين من التلوث التبادلي.',ibs:true},
+  'شوفان خالي الغلوتين':{safe:true,warning:false,name:'شوفان خالي الغلوتين',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن للسيلياك إذا كان معتمداً بشهادة GF.',ibs:false},
+  // أرز وحبوب آمنة
+  'ارز':{safe:true,warning:false,name:'أرز أبيض',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً لمعظم أنواع الحساسية.',ibs:false},
+  'أرز':{safe:true,warning:false,name:'أرز',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً.',ibs:false},
+  'أرز بسمتي':{safe:true,warning:false,name:'أرز بسمتي',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. سهل الهضم.',ibs:false},
+  'كينوا':{safe:true,warning:false,name:'كينوا',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'خالية من الغلوتين. غنية بالبروتين.',ibs:false},
+  'ذرة':{safe:true,warning:false,name:'ذرة',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. خالٍ من الغلوتين.',ibs:false},
+  'دقيق الأرز':{safe:true,warning:false,name:'دقيق الأرز',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'بديل ممتاز لدقيق القمح.',ibs:false},
+  'دقيق الذرة':{safe:true,warning:false,name:'دقيق الذرة',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'خالٍ من الغلوتين. مناسب للسيلياك.',ibs:false},
+  // ألبان ومشتقاتها
+  'حليب':{safe:false,warning:true,name:'حليب بقري',allergens:{gluten:false,lactose:true,nuts:false,eggs:false},notes:'يحتوي اللاكتوز. يُنصح ببدائل نباتية.',ibs:true},
+  'جبن':{safe:false,warning:true,name:'جبن طري',allergens:{gluten:false,lactose:true,nuts:false,eggs:false},notes:'الأجبان الطرية غنية باللاكتوز.',ibs:true},
+  'شيدر':{safe:true,warning:false,name:'جبن الشيدر',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'الأجبان الصلبة تحتوي لاكتوز ضئيل. مسموح غالباً.',ibs:false},
+  'فيتا':{safe:false,warning:true,name:'جبن فيتا',allergens:{gluten:false,lactose:true,nuts:false,eggs:false},notes:'جبن طري غني باللاكتوز.',ibs:true},
+  'زبادي':{safe:false,warning:true,name:'زبادي بقري',allergens:{gluten:false,lactose:true,nuts:false,eggs:false},notes:'يحتوي لاكتوز. اختر بدائل نباتية.',ibs:true},
+  'زبادي نباتي':{safe:true,warning:false,name:'زبادي نباتي',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'بديل ممتاز خالٍ من اللاكتوز.',ibs:false},
+  'زبدة':{safe:false,warning:true,name:'زبدة',allergens:{gluten:false,lactose:true,nuts:false,eggs:false},notes:'مشتق من الحليب. لاكتوز منخفض لكن موجود.',ibs:true},
+  'غي':{safe:true,warning:false,name:'سمن غي',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'السمن المصفّى يحتوي لاكتوز ضئيل جداً. مناسب غالباً.',ibs:false},
+  'حليب اللوز':{safe:true,warning:false,name:'حليب اللوز',allergens:{gluten:false,lactose:false,nuts:true,eggs:false},notes:'بديل ممتاز للحليب. لكن يحتوي مكسرات.',ibs:false},
+  'حليب الشوفان':{safe:false,warning:true,name:'حليب الشوفان',allergens:{gluten:true,lactose:false,nuts:false,eggs:false},notes:'قد يحتوي آثار غلوتين.',ibs:true},
+  'حليب جوز الهند':{safe:true,warning:false,name:'حليب جوز الهند',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. بديل ممتاز لجميع الحساسيات.',ibs:false},
+  'حليب الصويا':{safe:true,warning:false,name:'حليب الصويا',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'خالٍ من اللاكتوز. قد يسبب حساسية الصويا.',ibs:false},
+  // بروتينات
+  'دجاج':{safe:true,warning:false,name:'دجاج طازج',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. تأكد من التتبيل.',ibs:false},
+  'سمك':{safe:true,warning:false,name:'سمك طازج',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً للسيلياك واللاكتوز.',ibs:false},
+  'لحم':{safe:true,warning:false,name:'لحم طازج',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن إذا كان طازجاً غير مصنّع.',ibs:false},
+  'نقانق':{safe:false,warning:true,name:'نقانق',allergens:{gluten:true,lactose:false,nuts:false,eggs:false},notes:'معظم النقانق تحتوي مواد مالئة من القمح.',ibs:true},
+  'بيض':{safe:true,warning:false,name:'بيض',allergens:{gluten:false,lactose:false,nuts:false,eggs:true},notes:'خالٍ من الغلوتين واللاكتوز.',ibs:false},
+  'تونة':{safe:true,warning:false,name:'تونة معلبة',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. تحقق من مكونات الصلصة.',ibs:false},
+  'فول':{safe:true,warning:false,name:'فول',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن للسيلياك. قد يسبب انتفاخاً لمصابي القولون.',ibs:true},
+  'عدس':{safe:true,warning:false,name:'عدس',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن للسيلياك. ممكن انتفاخ خفيف.',ibs:true},
+  'حمص':{safe:true,warning:false,name:'حمص',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن للسيلياك. ممكن انتفاخ لبعض مصابي القولون.',ibs:true},
+  // خضار وفواكه
+  'طماطم':{safe:true,warning:false,name:'طماطم',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً.',ibs:false},
+  'خيار':{safe:true,warning:false,name:'خيار',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. سهل الهضم.',ibs:false},
+  'جزر':{safe:true,warning:false,name:'جزر',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً.',ibs:false},
+  'سبانخ':{safe:true,warning:false,name:'سبانخ',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن. غني بالحديد.',ibs:false},
+  'بطاطس':{safe:true,warning:false,name:'بطاطس',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. خالٍ من الغلوتين.',ibs:false},
+  'بصل':{safe:false,warning:true,name:'بصل',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'يحتوي فركتانز عالية. قد يحفّز القولون العصبي.',ibs:true},
+  'ثوم':{safe:false,warning:true,name:'ثوم',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'غني بالـFODMAP. يحفّز القولون لدى البعض.',ibs:true},
+  'موز':{safe:true,warning:false,name:'موز ناضج',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. سهل الهضم.',ibs:false},
+  'تفاح':{safe:false,warning:true,name:'تفاح',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'غني بالفركتوز. قد يحفّز القولون.',ibs:true},
+  'عنب':{safe:false,warning:true,name:'عنب',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'غني بالفركتوز. ممكن تحفيز القولون.',ibs:true},
+  'فراولة':{safe:true,warning:false,name:'فراولة',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. منخفضة FODMAP.',ibs:false},
+  'توت':{safe:true,warning:false,name:'توت',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. مضادات أكسدة قوية.',ibs:false},
+  'بطيخ':{safe:false,warning:true,name:'بطيخ',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'غني بالفركتوز. ممكن أعراض لمصابي القولون.',ibs:true},
+  'برتقال':{safe:true,warning:false,name:'برتقال',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. غني بفيتامين C.',ibs:false},
+  'كوسة':{safe:true,warning:false,name:'كوسة',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. سهل الهضم.',ibs:false},
+  'فلفل':{safe:true,warning:false,name:'فلفل ملون',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً.',ibs:false},
+  'بروكلي':{safe:false,warning:true,name:'بروكلي',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'غني بالفيتامينات. قد يسبب انتفاخاً للقولون.',ibs:true},
+  'قرنبيط':{safe:false,warning:true,name:'قرنبيط',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'قد يسبب غازات لمصابي القولون العصبي.',ibs:true},
+  // مكسرات ودهون
+  'لوز':{safe:false,warning:true,name:'لوز',allergens:{gluten:false,lactose:false,nuts:true,eggs:false},notes:'يحتوي على المكسرات. آمن من الغلوتين.',ibs:false},
+  'جوز':{safe:false,warning:true,name:'جوز',allergens:{gluten:false,lactose:false,nuts:true,eggs:false},notes:'يحتوي مكسرات. مغذٍّ جداً.',ibs:false},
+  'فول سوداني':{safe:false,warning:true,name:'فول سوداني',allergens:{gluten:false,lactose:false,nuts:true,eggs:false},notes:'حساسية شائعة جداً. تحقق دائماً.',ibs:false},
+  'زيت الزيتون':{safe:true,warning:false,name:'زيت زيتون',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. الأفضل للطهي الصحي.',ibs:false},
+  'أفوكادو':{safe:true,warning:false,name:'أفوكادو',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن. غني بالدهون الصحية.',ibs:false},
+  // حلويات ومعلبات
+  'نوتيلا':{safe:false,warning:false,name:'نوتيلا',allergens:{gluten:true,lactose:true,nuts:true,eggs:false},notes:'يحتوي بندق وحليب وغلوتين. غير مناسب.',ibs:true},
+  'nutella':{safe:false,warning:false,name:'نوتيلا',allergens:{gluten:true,lactose:true,nuts:true,eggs:false},notes:'يحتوي بندق وحليب وغلوتين.',ibs:true},
+  'شوكولاتة':{safe:false,warning:true,name:'شوكولاتة بالحليب',allergens:{gluten:false,lactose:true,nuts:false,eggs:false},notes:'تحتوي لاكتوز. اختر شوكولاتة داكنة خالية من الحليب.',ibs:true},
+  'شوكولاتة داكنة':{safe:true,warning:false,name:'شوكولاتة داكنة (70%+)',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً إذا كان خالياً من الحليب.',ibs:false},
+  'عسل':{safe:true,warning:false,name:'عسل طبيعي',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. محلّي طبيعي.',ibs:false},
+  'تمر':{safe:true,warning:false,name:'تمر',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن. سكر طبيعي.',ibs:false},
+  'كيك':{safe:false,warning:false,name:'كيك',allergens:{gluten:true,lactose:true,nuts:false,eggs:true},notes:'يحتوي قمح وبيض وحليب. غير مناسب.',ibs:true},
+  'آيس كريم':{safe:false,warning:true,name:'آيس كريم',allergens:{gluten:false,lactose:true,nuts:false,eggs:false},notes:'غني باللاكتوز. اختر بدائل نباتية.',ibs:true},
+  'بسكويت':{safe:false,warning:false,name:'بسكويت',allergens:{gluten:true,lactose:true,nuts:false,eggs:false},notes:'يحتوي عادةً قمح وحليب.',ibs:true},
+  // مشروبات
+  'قهوة':{safe:true,warning:false,name:'قهوة سوداء',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن. لكن مع الحليب تحتوي لاكتوز.',ibs:false},
+  'شاي':{safe:true,warning:false,name:'شاي',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً.',ibs:false},
+  'عصير':{safe:true,warning:false,name:'عصير فواكه طبيعي',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن. تحقق من المكونات إذا كان معلباً.',ibs:false},
+  // وجبات سريعة
+  'ماكدونالدز':{safe:false,warning:false,name:'ماكدونالدز',allergens:{gluten:true,lactose:true,nuts:false,eggs:true},notes:'معظم الوجبات غير مناسبة. اسأل عن الخيارات الآمنة.',ibs:true},
+  'بيتزا':{safe:false,warning:false,name:'بيتزا',allergens:{gluten:true,lactose:true,nuts:false,eggs:false},notes:'العجينة تحتوي غلوتين والجبن يحتوي لاكتوز.',ibs:true},
+  'برغر':{safe:false,warning:false,name:'برغر',allergens:{gluten:true,lactose:true,nuts:false,eggs:false},notes:'الخبز يحتوي غلوتين. اطلب بخبز خالٍ من الغلوتين.',ibs:true},
+  // توابل وإضافات
+  'صلصة الصويا':{safe:false,warning:true,name:'صلصة الصويا',allergens:{gluten:true,lactose:false,nuts:false,eggs:false},notes:'تحتوي قمح. استخدم Tamari كبديل خالٍ من الغلوتين.',ibs:true},
+  'تاماري':{safe:true,warning:false,name:'صلصة تاماري',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'بديل صلصة الصويا خالٍ من الغلوتين.',ibs:false},
+  'خل التفاح':{safe:true,warning:false,name:'خل التفاح',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. مفيد للهضم.',ibs:false},
+  'كاتشب':{safe:false,warning:true,name:'كاتشب',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'معظم الأنواع آمنة من الغلوتين. تحقق من المكونات.',ibs:true},
+  'مايونيز':{safe:false,warning:true,name:'مايونيز',allergens:{gluten:false,lactose:false,nuts:false,eggs:true},notes:'يحتوي بيض. قد يحتوي آثار أخرى.',ibs:false},
+  'زيت جوز الهند':{safe:true,warning:false,name:'زيت جوز الهند',allergens:{gluten:false,lactose:false,nuts:false,eggs:false},notes:'آمن تماماً. بديل صحي للطهي.',ibs:false},
+};
+
+const ACHIEVEMENTS_DATA = [
+  {id:'first_entry', icon:'📝', title:'أول خطوة', desc:'سجّل أول يوم في مفكرة الأعراض', points:10},
+  {id:'week_streak', icon:'🔥', title:'أسبوع متواصل', desc:'سجّل 7 أيام متتالية', points:50},
+  {id:'month_streak', icon:'💎', title:'شهر الالتزام', desc:'سجّل 30 يوماً متتالية', points:200},
+  {id:'clean_week', icon:'🌟', title:'أسبوع نظيف', desc:'7 أيام بدون أعراض شديدة', points:100},
+  {id:'recipes_5', icon:'👨‍🍳', title:'طاهٍ صحي', desc:'جرّب 5 وصفات مختلفة', points:30},
+  {id:'products_10', icon:'🔍', title:'محقق الغذاء', desc:'افحص 10 منتجات مختلفة', points:40},
+  {id:'ai_chat', icon:'🤖', title:'محادثة ذكية', desc:'تحدّث مع المساعد الذكي لأول مرة', points:15},
+  {id:'profile_complete', icon:'👤', title:'ملف مكتمل', desc:'أكمل ملفك الصحي', points:20},
+  {id:'celiac_expert', icon:'🏥', title:'خبير السيلياك', desc:'راجع قسم المعلومات 5 مرات', points:25},
+  {id:'trigger_found', icon:'🔬', title:'كاشف الأسرار', desc:'اكتشف أول محفز غذائي', points:75},
+  {id:'doctor_report', icon:'📄', title:'تقرير طبي', desc:'أنشئ تقريرك الطبي الأول', points:60},
+  {id:'water_week', icon:'💧', title:'شارب الماء', desc:'اشرب 8 أكواب يومياً لأسبوع', points:40},
+  {id:'sleep_tracker', icon:'😴', title:'نوم صحي', desc:'سجّل النوم 7 أيام متتالية', points:35},
+  {id:'mood_tracker', icon:'😊', title:'مزاج واعٍ', desc:'سجّل مزاجك 14 يوماً', points:45},
+];
+
+// ======================== STATE ========================
+let currentPage = 'dashboard';
+let diaryDate = new Date();
+let currentDiaryFoods = [];
+let selectedSymptoms = new Set();
+let activeRecipeFilter = 'all';
+let weekChartInstance = null;
+let monthChartInstance = null;
+
+// ======================== STORAGE ========================
+function sg(key){ try{ return JSON.parse(localStorage.getItem(STORAGE+key)); }catch(e){ return null; } }
+function ss(key,val){ try{ localStorage.setItem(STORAGE+key, JSON.stringify(val)); }catch(e){} }
+function getProfile(){ return sg('profile') || {}; }
+function getDiaryEntry(dateStr){ return sg('diary_'+dateStr) || {foods:[],symptoms:{},notes:''}; }
+function saveDiaryEntry(dateStr, data){ ss('diary_'+dateStr, data); }
+function getStats(){ return sg('stats') || {checkedProducts:0, chatCount:0}; }
+function saveStats(s){ ss('stats',s); }
+
+// ======================== UTILITIES ========================
+function fmtDate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function arabicDate(d){ const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']; return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`; }
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2800); }
+function getApiKey(){ const p=getProfile(); return p.apikey || ''; }
+
+// ======================== NAVIGATION ========================
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const navEl = document.getElementById('nav-'+page);
+  if(navEl) navEl.classList.add('active');
+  currentPage = page;
+  const titles = {dashboard:'🏠 لوحة القيادة',ai:'🤖 المساعد الذكي',diary:'📝 مفكرة الأعراض',recipes:'🍳 المطبخ الصحي',checker:'🔍 فحص المنتجات',symptoms:'🩺 محلل الأعراض',achievements:'🏆 الإنجازات',profile:'👤 الملف الصحي',calendar:'📅 التقويم الصحي',triggers:'🔬 اكتشاف المحفزات',report:'📄 تقرير للطبيب'};
+  document.getElementById('topbar-title').textContent = titles[page] || '';
+  if(page==='dashboard') renderDashboard();
+  if(page==='diary') renderDiaryPage();
+  if(page==='recipes') renderRecipes();
+  if(page==='achievements') renderAchievements();
+  if(page==='profile') loadProfile();
+  if(page==='symptoms') renderSymptomList();
+  if(page==='checker') renderRecentChecks();
+  if(page==='calendar') renderCalendar();
+  if(page==='triggers') analyzeTriggers();
+  if(page==='report') {};
+}
+
+function enterApp(){ document.getElementById('splash').classList.add('hidden'); renderDashboard(); }
+
+// ======================== DASHBOARD ========================
+function renderDashboard(){
+  const p = getProfile();
+  if(p.name) document.getElementById('profile-name-display').textContent = p.name;
+
+  // health score
+  const today = fmtDate(new Date());
+  const entry = getDiaryEntry(today);
+  const syms = entry.symptoms || {};
+  const total = (syms.bloating||0)+(syms.diarrhea||0)+(syms.cramps||0)+(syms.fatigue||0)+(syms.headache||0);
+  const score = total===0 ? '—' : Math.max(0, 100 - total*4);
+  const scoreEl = document.getElementById('health-score');
+  scoreEl.textContent = total===0 ? '—' : score;
+  document.getElementById('health-label').textContent = total===0 ? 'سجّل أعراضك لتحديث المؤشر' : (score>=80?'ممتاز 🌟':score>=60?'جيد 👍':score>=40?'متوسط ⚠️':'تعب 😔');
+
+  // last meal
+  const foods = entry.foods || [];
+  document.getElementById('last-meal').textContent = foods.length ? foods.join('، ') : 'لم تسجل وجبات اليوم';
+
+  // stats
+  let cleanDays=0, streak=0, entries=0;
+  for(let i=0;i<90;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const e=getDiaryEntry(fmtDate(d));
+    const s=e.symptoms||{};
+    const t=(s.bloating||0)+(s.diarrhea||0)+(s.cramps||0)+(s.fatigue||0)+(s.headache||0);
+    if(Object.keys(e).length>1||e.foods?.length) { entries++; if(i<30&&t<15) cleanDays++; }
+  }
+  for(let i=0;i<90;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const e=getDiaryEntry(fmtDate(d));
+    if(e.foods?.length||Object.values(e.symptoms||{}).some(v=>v>0)) streak++;
+    else break;
+  }
+  const stats = getStats();
+  document.getElementById('stat-clean-days').textContent=cleanDays;
+  document.getElementById('stat-streak').textContent=streak;
+  document.getElementById('stat-entries').textContent=entries;
+  document.getElementById('stat-checked').textContent=stats.checkedProducts||0;
+
+  // week chart
+  renderWeekChart();
+
+  // daily recipe suggestion
+  const profile = getProfile();
+  const allergies = profile.allergies || {};
+  let suitable = RECIPES.filter(r => {
+    if(allergies.celiac||allergies.gluten) return r.tags.includes('gf');
+    if(allergies.lactose) return r.tags.includes('lf');
+    return true;
+  });
+  if(!suitable.length) suitable = RECIPES;
+  const dayRecipe = suitable[new Date().getDate() % suitable.length];
+  document.getElementById('daily-recipe').innerHTML = `<strong>${dayRecipe.title}</strong><br><span style="font-size:.75rem;color:var(--text-muted);">${dayRecipe.time} | ${dayRecipe.difficulty}</span><div class="recipe-badges" style="margin-top:6px;">${dayRecipe.tags.map(t=>badgeHTML(t)).join('')}</div>`;
+
+  // achievements preview
+  renderLatestAchievements();
+
+  // === ADVANCED MONTHLY ANALYTICS ===
+  const weeklyScores = [];
+  for(let w=0; w<4; w++){
+    let wTotal=0, wDays=0;
+    for(let d=0; d<7; d++){
+      const day = new Date(); day.setDate(day.getDate() - (w*7+d));
+      const e = getDiaryEntry(fmtDate(day));
+      const s = e.symptoms||{};
+      const t=(s.bloating||0)+(s.diarrhea||0)+(s.cramps||0)+(s.fatigue||0)+(s.headache||0);
+      if(e.foods?.length || t>0){ wTotal+=t; wDays++; }
+    }
+    weeklyScores.push(wDays>0 ? wTotal/wDays : null);
+  }
+
+  // Best and worst week
+  const validWeeks = weeklyScores.map((s,i)=>({s,i})).filter(x=>x.s!==null);
+  const bestWeek = validWeeks.length ? validWeeks.reduce((a,b)=>a.s<b.s?a:b) : null;
+  const worstWeek = validWeeks.length ? validWeeks.reduce((a,b)=>a.s>b.s?a:b) : null;
+  const weekNames = ['هذا الأسبوع','الأسبوع الماضي','قبل أسبوعين','قبل 3 أسابيع'];
+
+  // Improvement rate (compare last 2 weeks vs 2 weeks before)
+  const recent2 = weeklyScores.slice(0,2).filter(s=>s!==null);
+  const older2 = weeklyScores.slice(2,4).filter(s=>s!==null);
+  const recentAvg = recent2.length ? recent2.reduce((a,b)=>a+b,0)/recent2.length : null;
+  const olderAvg = older2.length ? older2.reduce((a,b)=>a+b,0)/older2.length : null;
+  let improvePct = null;
+  if(recentAvg!==null && olderAvg!==null && olderAvg>0){
+    improvePct = Math.round(((olderAvg-recentAvg)/olderAvg)*100);
+  }
+
+  // Most frequent symptom (last 30 days)
+  const symCounts = {bloating:0,diarrhea:0,cramps:0,fatigue:0,headache:0};
+  for(let i=0;i<30;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const e=getDiaryEntry(fmtDate(d));
+    const s=e.symptoms||{};
+    Object.keys(symCounts).forEach(k=>{ if((s[k]||0)>2) symCounts[k]++; });
+  }
+  const topSym = Object.entries(symCounts).sort((a,b)=>b[1]-a[1])[0];
+  const symEmoji = {bloating:'💨',diarrhea:'🚽',cramps:'😣',fatigue:'😴',headache:'🌡️'};
+  const symNames = {bloating:'انتفاخ',diarrhea:'إسهال',cramps:'تقلصات',fatigue:'تعب',headache:'صداع'};
+
+  const analyticsEl = document.getElementById('dash-monthly-analysis');
+  if(analyticsEl){
+    analyticsEl.innerHTML = [
+      bestWeek ? `<div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:.65rem;color:var(--text-muted);margin-bottom:4px;">🌟 أفضل أسبوع</div><div style="font-size:.82rem;font-weight:700;color:#10b981;">${weekNames[bestWeek.i]}</div><div style="font-size:.68rem;color:var(--text-muted);">معدل أعراض: ${bestWeek.s.toFixed(1)}</div></div>` : '<div></div>',
+      worstWeek && worstWeek.i !== (bestWeek?.i||0) ? `<div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:.65rem;color:var(--text-muted);margin-bottom:4px;">😔 أصعب أسبوع</div><div style="font-size:.82rem;font-weight:700;color:#ef4444;">${weekNames[worstWeek.i]}</div><div style="font-size:.68rem;color:var(--text-muted);">معدل أعراض: ${worstWeek.s.toFixed(1)}</div></div>` : '<div></div>',
+      improvePct !== null ? `<div style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:.65rem;color:var(--text-muted);margin-bottom:4px;">📈 معدل التحسن</div><div style="font-size:.82rem;font-weight:700;color:${improvePct>0?'#10b981':improvePct<0?'#ef4444':'#64748b'};">${improvePct>0?'↑ تحسن':improvePct<0?'↓ تراجع':'← ثابت'} ${Math.abs(improvePct)}%</div><div style="font-size:.68rem;color:var(--text-muted);">آخر أسبوعين</div></div>` : '<div></div>',
+      topSym && topSym[1]>0 ? `<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:10px;text-align:center;"><div style="font-size:.65rem;color:var(--text-muted);margin-bottom:4px;">⚠️ أكثر عرض</div><div style="font-size:.82rem;font-weight:700;color:#f59e0b;">${symEmoji[topSym[0]]} ${symNames[topSym[0]]}</div><div style="font-size:.68rem;color:var(--text-muted);">${topSym[1]} يوم/شهر</div></div>` : '<div></div>',
+    ].join('');
+  }
+}
+
+function badgeHTML(t){ const m={gf:['gf','بدون غلوتين'],lf:['lf','بدون لاكتوز'],vg:['vg','نباتي'],hp:['hp','بروتين عالي']}; const b=m[t]; return b?`<span class="rbadge ${b[0]}">${b[1]}</span>`:''; }
+
+function renderWeekChart(){
+  const ctx = document.getElementById('weekChart');
+  if(!ctx) return;
+  const labels=[], data=[];
+  const daysAr=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    labels.push(daysAr[d.getDay()]);
+    const e=getDiaryEntry(fmtDate(d));
+    const s=e.symptoms||{};
+    data.push((s.bloating||0)+(s.diarrhea||0)+(s.cramps||0)+(s.fatigue||0)+(s.headache||0));
+  }
+  if(weekChartInstance) weekChartInstance.destroy();
+  weekChartInstance = new Chart(ctx, {type:'line', data:{labels, datasets:[{label:'مجموع الأعراض',data,borderColor:'#00d4aa',backgroundColor:'rgba(0,212,170,.1)',tension:.4,fill:true,pointBackgroundColor:'#00d4aa',pointRadius:4}]}, options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:50,grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#64748b',font:{size:10}}},x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#64748b',font:{size:9}}}}}});
+}
+
+// ======================== AI ASSISTANT ========================
+let chatHistory = [];
+
+function toggleApiSetup(){
+  const card = document.getElementById('api-setup-card');
+  card.style.display = card.style.display==='none' ? 'block' : 'none';
+}
+
+function saveApiKey(){
+  const key = document.getElementById('api-key-input').value.trim();
+  if(!key.startsWith('sk-ant-')){ toast('❌ مفتاح غير صالح'); return; }
+  const p = getProfile(); p.apikey = key; ss('profile', p);
+  document.getElementById('p-apikey').value = key;
+  toast('✅ تم حفظ المفتاح'); toggleApiSetup();
+  unlockAchievement('ai_chat');
+}
+
+function quickPrompt(text){ document.getElementById('chat-input').value=text; sendMessage(); }
+
+async function sendMessage(){
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+
+  addMsg('user', text);
+  chatHistory.push({role:'user', content:text});
+
+  const stats = getStats(); stats.chatCount=(stats.chatCount||0)+1; saveStats(stats);
+  if(stats.chatCount===1) unlockAchievement('ai_chat');
+
+  const typing = addMsg('ai', '<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>');
+
+  const apiKey = getApiKey();
+  if(!apiKey){
+    typing.innerHTML = getLocalResponse(text);
+    scrollChat();
+    return;
+  }
+
+  try{
+    const profile = getProfile();
+    const allergies = Object.entries(profile.allergies||{}).filter(([k,v])=>v).map(([k])=>k).join(', ');
+
+    // Build rich user context from diary data
+    const last7 = [];
+    for(let i=0;i<7;i++){
+      const d=new Date(); d.setDate(d.getDate()-i);
+      const e=getDiaryEntry(fmtDate(d));
+      if(e.foods?.length || Object.values(e.symptoms||{}).some(v=>v>0)){
+        const s=e.symptoms||{};
+        last7.push(`- ${arabicDate(d)}: أكل [${(e.foods||[]).join('، ')||'لا شيء'}] | أعراض: انتفاخ=${s.bloating||0} إسهال=${s.diarrhea||0} ألم=${s.cramps||0} تعب=${s.fatigue||0} صداع=${s.headache||0}`);
+      }
+    }
+
+    // Top triggers from analysis
+    const triggerSummary = buildTriggerSummaryForAI();
+
+    // Symptom frequency last 30 days
+    const symFreq = {bloating:0,diarrhea:0,cramps:0,fatigue:0,headache:0};
+    for(let i=0;i<30;i++){
+      const d=new Date(); d.setDate(d.getDate()-i);
+      const s=(getDiaryEntry(fmtDate(d)).symptoms)||{};
+      Object.keys(symFreq).forEach(k=>{if((s[k]||0)>2) symFreq[k]++;});
+    }
+    const topSymptoms = Object.entries(symFreq).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}(${v} يوم)`).join(', ');
+
+    const systemPrompt = `أنت مساعد صحي ذكي متخصص في الحساسية الغذائية. تتحدث بالعربية المبسطة. تعطي إجابات شخصية ومحددة (3-6 جمل) بناءً على بيانات المستخدم الحقيقية.
+
+=== بيانات المستخدم الحقيقية ===
+الاسم: ${profile.name||'غير محدد'} | العمر: ${profile.age||'—'} | الوزن: ${profile.weight||'—'}كغ
+الحساسية المشخصة: ${allergies||'لم تُحدد بعد'}
+
+أكثر الأعراض تكراراً (30 يوم): ${topSymptoms||'لا بيانات'}
+
+${triggerSummary ? '=== المحفزات المكتشفة تلقائياً ===\n'+triggerSummary : ''}
+
+=== سجل آخر 7 أيام ===
+${last7.join('\n') || 'لا توجد تسجيلات حديثة'}
+
+=== تعليمات ===
+- استخدم البيانات الحقيقية أعلاه في إجابتك
+- إذا كان السؤال عن أعراض موجودة في السجل، اذكرها بالاسم
+- إذا كان هناك محفز مكتشف، اذكره صراحةً
+- دائماً انصح بمراجعة الطبيب للتشخيص النهائي`;
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:600,system:systemPrompt,messages:chatHistory})});
+    const data = await resp.json();
+    const reply = data.content?.[0]?.text || 'عذراً، حدث خطأ في الاتصال.';
+    chatHistory.push({role:'assistant', content:reply});
+    typing.innerHTML = reply.replace(/\n/g,'<br>');
+  }catch(e){
+    typing.innerHTML = getLocalResponse(text);
+  }
+  scrollChat();
+}
+
+function buildTriggerSummaryForAI(){
+  const foodData = {};
+  const foodsPerDay = [];
+  for(let i=0;i<60;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const entry=getDiaryEntry(fmtDate(d));
+    if(!entry.foods||entry.foods.length===0) continue;
+    const dayFoods=entry.foods.map(f=>f.trim().toLowerCase()).filter(Boolean);
+    foodsPerDay.push({foods:dayFoods, syms:entry.symptoms||{}});
+    dayFoods.forEach(food=>{
+      if(!foodData[food]) foodData[food]={count:0,perSym:{}};
+      foodData[food].count++;
+      ['bloating','diarrhea','cramps','fatigue','headache'].forEach(sym=>{
+        if(!foodData[food].perSym[sym]) foodData[food].perSym[sym]={withSym:0};
+        if((entry.symptoms?.[sym]||0)>2) foodData[food].perSym[sym].withSym++;
+      });
+    });
+  }
+  const pairs=[];
+  Object.keys(foodData).forEach(food=>{
+    const fd=foodData[food]; if(fd.count<2) return;
+    const daysWithout=foodsPerDay.filter(d=>!d.foods.includes(food));
+    ['bloating','diarrhea','cramps','fatigue','headache'].forEach(sym=>{
+      const withSym=fd.perSym[sym]?.withSym||0; if(withSym===0) return;
+      const symWithoutFood=daysWithout.filter(d=>(d.syms[sym]||0)>2).length;
+      const conf=computeConfidence(fd.count,withSym,daysWithout.length,symWithoutFood);
+      if(conf>=40) pairs.push(`${food} → ${sym}(${conf}%)`);
+    });
+  });
+  return pairs.slice(0,5).join('، ') || '';
+}
+
+function addMsg(role, html){
+  const win = document.getElementById('chat-window');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = html;
+  win.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function scrollChat(){ const w=document.getElementById('chat-window'); w.scrollTop=w.scrollHeight; }
+
+function getLocalResponse(text){
+  const t = text.toLowerCase();
+  if(t.includes('انتفاخ')||t.includes('غازات')) return '💨 الانتفاخ بعد الأكل قد يشير إلى عدم تحمل اللاكتوز إذا كان بعد منتجات الحليب، أو حساسية الغلوتين إذا كان بعد القمح. أنصحك بتسجيل الأعراض مع الأطعمة في المفكرة لمدة أسبوعين للتعرف على المحفز. يُنصح بمراجعة طبيب للتشخيص الدقيق.';
+  if(t.includes('سيلياك')) return '🏥 مرض السيلياك هو اضطراب مناعي ذاتي مزمن يُتلف بطانة الأمعاء الدقيقة عند تناول الغلوتين. الحل الوحيد هو الالتزام بنظام غذائي خالٍ من الغلوتين 100٪ مدى الحياة. التشخيص يتم بفحص الدم وخزعة الأمعاء.';
+  if(t.includes('لاكتوز')) return '🥛 عدم تحمل اللاكتوز يعني نقص إنزيم اللاكتاز في الجهاز الهضمي. يمكن تجنب الأعراض باستخدام بدائل الحليب النباتية أو تناول قرص اللاكتاز قبل الأكل. الأجبان الصلبة المعتقة كالشيدر أكثر تحملاً.';
+  if(t.includes('آمن')||t.includes('وجبة')) return '🍽️ الأطعمة الآمنة بشكل عام: الأرز، البطاطس، الكينوا، الذرة، اللحوم الطازجة، الخضار والفواكه الطازجة. تجنب الأطعمة المصنعة وتحقق دائماً من المكونات. استخدم قسم فحص المنتجات في التطبيق.';
+  if(t.includes('تعب')||t.includes('إرهاق')) return '😴 التعب المستمر مع اضطرابات الهضم قد يكون علامة على سوء الامتصاص الناتج عن السيلياك أو حساسية الغلوتين. يُنصح بإجراء فحص دم شامل يشمل CBC وفيتامين B12 والحديد والفيريتين، إضافة لفحوصات السيلياك.';
+  return '🌿 شكراً لسؤالك! أنصحك بتسجيل أعراضك في المفكرة اليومية لرصد الأنماط. لتحليل أدق يرجى إضافة مفتاح Claude API في الإعدادات. تذكر دائماً استشارة طبيبك للتشخيص الصحيح.';
+}
+
+// ======================== DIARY ========================
+let currentMood = null;
+let currentWater = 0;
+let currentSleepQ = null;
+
+function renderDiaryPage(){
+  document.getElementById('diary-date-label').textContent = arabicDate(diaryDate);
+  const dateStr = fmtDate(diaryDate);
+  const entry = getDiaryEntry(dateStr);
+
+  currentDiaryFoods = entry.foods || [];
+  renderFoodTags();
+
+  const syms = entry.symptoms || {};
+  ['bloating','diarrhea','cramps','fatigue','headache'].forEach(s=>{
+    const el = document.getElementById('s-'+s);
+    if(el){ el.value = syms[s]||0; document.getElementById('v-'+s).textContent = syms[s]||0; }
+  });
+
+  document.getElementById('diary-notes').value = entry.notes || '';
+
+  // mood
+  currentMood = entry.mood || null;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  if(currentMood) { const m=document.getElementById('mood-'+currentMood); if(m) m.classList.add('selected'); }
+
+  // water
+  currentWater = entry.water || 0;
+  renderWaterCups();
+
+  // sleep
+  if(entry.sleepHours !== undefined) document.getElementById('sleep-hours').value = entry.sleepHours;
+  else document.getElementById('sleep-hours').value = '';
+  currentSleepQ = entry.sleepQ || null;
+  document.querySelectorAll('.sleep-q-btn').forEach(b=>b.classList.remove('selected'));
+  if(currentSleepQ) { const s=document.getElementById('slq-'+currentSleepQ); if(s) s.classList.add('selected'); }
+
+  // disable future dates
+  const today = new Date(); today.setHours(23,59,59);
+  const nextBtn = document.querySelector('.diary-date-row .date-nav-btn:last-child');
+  if(nextBtn) nextBtn.disabled = diaryDate >= today;
+
+  renderMonthChart();
+}
+
+function selectMood(mood){
+  currentMood = mood;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  const el = document.getElementById('mood-'+mood); if(el) el.classList.add('selected');
+}
+
+function selectSleepQ(q){
+  currentSleepQ = q;
+  document.querySelectorAll('.sleep-q-btn').forEach(b=>b.classList.remove('selected'));
+  const el = document.getElementById('slq-'+q); if(el) el.classList.add('selected');
+}
+
+function renderWaterCups(){
+  const container = document.getElementById('water-cups');
+  if(!container) return;
+  container.innerHTML = Array.from({length:8},(_,i)=>`<div class="water-cup ${i<currentWater?'filled':''}" onclick="toggleWater(${i})">💧</div>`).join('');
+  const label = document.getElementById('water-count-label');
+  if(label) label.textContent = `${currentWater} / 8`;
+  const fill = document.getElementById('water-progress-fill');
+  if(fill) fill.style.width = `${(currentWater/8)*100}%`;
+}
+
+function toggleWater(i){
+  currentWater = (i < currentWater) ? i : i+1;
+  renderWaterCups();
+}
+
+function changeDiaryDate(dir){
+  diaryDate.setDate(diaryDate.getDate()+dir);
+  const today = new Date(); today.setHours(23,59,59);
+  if(diaryDate>today) diaryDate=today;
+  renderDiaryPage();
+}
+
+function updateSlider(sym, val){
+  document.getElementById('v-'+sym).textContent = val;
+  const color = val<=2?'var(--accent)':val<=5?'var(--accent3)':'var(--danger)';
+  document.getElementById('v-'+sym).style.color = color;
+}
+
+function addFoodTag(){
+  const input = document.getElementById('diary-food-input');
+  const val = input.value.trim();
+  if(!val) return;
+  currentDiaryFoods.push(val);
+  input.value = '';
+  renderFoodTags();
+}
+
+function renderFoodTags(){
+  const container = document.getElementById('food-tags');
+  container.innerHTML = currentDiaryFoods.map((f,i)=>`<div class="food-tag selected">${f} <span onclick="removeFood(${i})" style="cursor:pointer;opacity:.6;">✕</span></div>`).join('');
+}
+
+function removeFood(i){ currentDiaryFoods.splice(i,1); renderFoodTags(); }
+
+function saveDiary(){
+  const dateStr = fmtDate(diaryDate);
+  const syms = {};
+  ['bloating','diarrhea','cramps','fatigue','headache'].forEach(s=>{ syms[s]=parseInt(document.getElementById('s-'+s).value)||0; });
+  const sleepHours = parseFloat(document.getElementById('sleep-hours').value)||0;
+  const entry = {
+    foods:[...currentDiaryFoods],
+    symptoms:syms,
+    notes:document.getElementById('diary-notes').value,
+    mood:currentMood,
+    water:currentWater,
+    sleepHours,
+    sleepQ:currentSleepQ,
+    savedAt:new Date().toISOString()
+  };
+  saveDiaryEntry(dateStr, entry);
+  toast('✅ تم حفظ يوم '+arabicDate(diaryDate));
+  unlockAchievement('first_entry');
+  checkStreakAchievements();
+  renderMonthChart();
+}
+
+function renderMonthChart(){
+  const ctx = document.getElementById('monthChart');
+  if(!ctx) return;
+  const labels=[], bloatingData=[], fatigueData=[], crampsData=[];
+  for(let i=29;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    labels.push(i%5===0?d.getDate():'');
+    const e=getDiaryEntry(fmtDate(d));
+    const s=e.symptoms||{};
+    bloatingData.push(s.bloating||0);
+    fatigueData.push(s.fatigue||0);
+    crampsData.push(s.cramps||0);
+  }
+  if(monthChartInstance) monthChartInstance.destroy();
+  monthChartInstance = new Chart(ctx, {type:'bar', data:{labels, datasets:[{label:'انتفاخ',data:bloatingData,backgroundColor:'rgba(0,212,170,.6)'},{label:'تعب',data:fatigueData,backgroundColor:'rgba(59,130,246,.6)'},{label:'ألم',data:crampsData,backgroundColor:'rgba(239,68,68,.5)'}]}, options:{responsive:true,plugins:{legend:{labels:{color:'#64748b',font:{size:9}}}},scales:{y:{beginAtZero:true,max:10,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b',font:{size:9}}},x:{grid:{display:false},ticks:{color:'#64748b',font:{size:8}}}}}});
+}
+
+// ======================== RECIPES ========================
+function renderRecipes(){
+  const search = (document.getElementById('recipe-search')?.value||'').toLowerCase();
+  const list = document.getElementById('recipes-list');
+  let filtered = RECIPES.filter(r=>{
+    const matchFilter = activeRecipeFilter==='all' || r.tags.includes(activeRecipeFilter);
+    const matchSearch = !search || r.title.toLowerCase().includes(search);
+    return matchFilter && matchSearch;
+  });
+  if(!filtered.length){ list.innerHTML='<div class="no-data">لا توجد وصفات مطابقة للبحث</div>'; return; }
+  list.innerHTML = filtered.map(r=>`
+    <div class="recipe-card" onclick="toggleRecipe('rd-${r.id}')">
+      <div class="recipe-title">🍽️ ${r.title}</div>
+      <div class="recipe-badges">${r.tags.map(t=>badgeHTML(t)).join('')}</div>
+      <div class="recipe-meta">⏱ ${r.time} | 📊 ${r.difficulty}</div>
+    </div>
+    <div class="recipe-detail" id="rd-${r.id}">
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:10px;color:var(--accent);">المقادير:</div>
+      <ul style="list-style:disc;margin-right:16px;font-size:.82rem;color:var(--text-muted);margin-bottom:14px;">${r.ingredients.map(i=>`<li style="margin-bottom:4px;">${i}</li>`).join('')}</ul>
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:10px;color:var(--accent);">طريقة التحضير:</div>
+      ${r.steps.map((s,i)=>`<div class="recipe-step"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`).join('')}
+    </div>
+  `).join('');
+}
+
+function toggleRecipe(id){
+  const el = document.getElementById(id);
+  if(el) el.classList.toggle('open');
+  unlockAchievement('recipes_5');
+}
+
+function setRecipeFilter(filter, el){
+  activeRecipeFilter = filter;
+  document.querySelectorAll('#recipe-filters .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderRecipes();
+}
+
+function filterRecipes(){ renderRecipes(); }
+
+// ======================== PRODUCT CHECKER ========================
+function checkProduct(){
+  const input = document.getElementById('product-input');
+  const name = input.value.trim().toLowerCase();
+  if(!name){ toast('⚠️ اكتب اسم المنتج أولاً'); return; }
+
+  const stats = getStats();
+  stats.checkedProducts = (stats.checkedProducts||0)+1;
+  saveStats(stats);
+  if(stats.checkedProducts>=10) unlockAchievement('products_10');
+
+  // save to recent
+  const recent = sg('recent_checks') || [];
+  if(!recent.includes(name)) recent.unshift(name);
+  ss('recent_checks', recent.slice(0,10));
+
+  const product = PRODUCTS_DB[name];
+  const resultDiv = document.getElementById('product-result');
+
+  if(!product){
+    resultDiv.innerHTML = `<div class="product-result warn">
+      <div class="result-title">⚠️ "${input.value}" — غير موجود في قاعدة البيانات</div>
+      <div class="result-details">هذا المنتج غير متوفر في قاعدة بياناتنا حتى الآن. يُنصح بقراءة المكونات على العبوة بعناية أو استشارة المساعد الذكي.</div>
+    </div>`;
+    renderRecentChecks();
+    return;
+  }
+
+  const allergenIcons = [
+    {key:'gluten', label:'غلوتين', icon:'🌾'},
+    {key:'lactose', label:'لاكتوز', icon:'🥛'},
+    {key:'nuts', label:'مكسرات', icon:'🥜'},
+    {key:'eggs', label:'بيض', icon:'🥚'},
+  ];
+
+  const allergenGrid = allergenIcons.map(a=>`
+    <div class="allergen-item ${product.allergens[a.key]?'has':'free'}">
+      <div class="allergen-icon">${a.icon}</div>
+      <div>${a.label}</div>
+      <div style="font-size:.65rem;margin-top:2px;">${product.allergens[a.key]?'❌ يحتوي':'✅ خالٍ'}</div>
+    </div>
+  `).join('');
+
+  const cls = product.safe?'safe':product.warning?'warn':'danger';
+  const icon = product.safe?'✅':product.warning?'⚠️':'❌';
+  const title = product.safe?'آمن للاستخدام':product.warning?'تحذير — استخدم بحذر':'غير مناسب';
+
+  resultDiv.innerHTML = `<div class="product-result ${cls}">
+    <div class="result-title">${icon} ${product.name} — ${title}</div>
+    <div class="result-details">${product.notes}</div>
+    <div class="allergen-grid">${allergenGrid}</div>
+  </div>`;
+
+  renderRecentChecks();
+}
+
+function renderRecentChecks(){
+  const recent = sg('recent_checks') || [];
+  const el = document.getElementById('recent-checks');
+  if(!recent.length){ el.innerHTML='<div class="no-data">لا توجد عمليات فحص سابقة</div>'; return; }
+  el.innerHTML = recent.map(p=>`<div class="food-tag" style="cursor:pointer;margin-bottom:4px;" onclick="document.getElementById('product-input').value='${p}';checkProduct();">${p}</div>`).join('');
+}
+
+// ======================== SYMPTOM CHECKER ========================
+function renderSymptomList(){
+  const list = document.getElementById('symptom-list');
+  list.innerHTML = SYMPTOMS_LIST.map(s=>`
+    <div class="symptom-check-item ${selectedSymptoms.has(s.id)?'selected':''}" onclick="toggleSymptom('${s.id}',this)">
+      <div class="sym-check">${selectedSymptoms.has(s.id)?'✓':''}</div>
+      <div class="sym-label">${s.label}</div>
+    </div>
+  `).join('');
+}
+
+function toggleSymptom(id, el){
+  if(selectedSymptoms.has(id)) selectedSymptoms.delete(id);
+  else selectedSymptoms.add(id);
+  el.classList.toggle('selected');
+  const check = el.querySelector('.sym-check');
+  check.textContent = selectedSymptoms.has(id)?'✓':'';
+}
+
+function analyzeSymptoms(){
+  const result = document.getElementById('analysis-result');
+  if(!selectedSymptoms.size){ toast('⚠️ اختر عرضاً واحداً على الأقل'); return; }
+
+  const has = (s)=>selectedSymptoms.has(s);
+  let diagnosis='', cls='', icon='';
+
+  if(has('breathing')||has('itch')){
+    cls='danger'; icon='🚨';
+    diagnosis=`<strong>تحذير طارئ!</strong><br>أعراض ضيق التنفس أو التورم والحكة الشديدة تشير إلى حساسية طعام حادة (Anaphylaxis). يرجى التوجه فوراً إلى قسم الطوارئ أو الاتصال بالإسعاف.`;
+  } else if((has('fatigue'))&&(has('diarrhea')||has('cramps')||has('bloating'))){
+    cls='warn'; icon='🔍';
+    diagnosis=`<strong>احتمال مرتفع: مرض السيلياك أو سوء الامتصاص</strong><br>التعب المستمر مع اضطرابات الهضم يشير بقوة إلى سوء امتصاص ناتج عن السيلياك أو حساسية الغلوتين. يُنصح بإجراء فحص الدم (Anti-tTG IgA) وفحص الحديد والفيريتين. لا تتوقف عن الغلوتين قبل الفحص.`;
+  } else if(has('bloating')||has('diarrhea')||has('cramps')){
+    cls='warn'; icon='🥛';
+    diagnosis=`<strong>احتمال: عدم تحمل اللاكتوز أو حساسية الغلوتين</strong><br>الأعراض الهضمية المعزولة تشير إلى عدم تحمل اللاكتوز (خصوصاً بعد منتجات الحليب) أو حساسية الغلوتين (بعد القمح). جرّب تسجيل الأطعمة مع الأعراض لمدة أسبوعين للتحديد الدقيق.`;
+  } else if(has('headache')||has('nausea')){
+    cls=''; icon='🌡️';
+    diagnosis=`<strong>أعراض قد تكون مرتبطة بالغذاء</strong><br>الصداع والغثيان قد يكونان جزءاً من حساسية طعام أو ردة فعل على مواد حافظة أو غلوتامات الصوديوم. يُنصح بمراقبة النظام الغذائي لمدة أسبوعين مع تسجيل الأعراض.`;
+  } else {
+    cls=''; icon='✅';
+    diagnosis=`<strong>الأعراض خفيفة</strong><br>الأعراض المختارة خفيفة نسبياً. استمر في متابعة نظامك الغذائي وسجّل الأعراض يومياً. إذا استمرت أو تفاقمت راجع طبيبك.`;
+  }
+
+  const bgMap={danger:'rgba(239,68,68,.08)',warn:'rgba(245,158,11,.08)','':'rgba(16,185,129,.06)'};
+  const borderMap={danger:'rgba(239,68,68,.4)',warn:'rgba(245,158,11,.4)','':'rgba(16,185,129,.3)'};
+  result.style.background = bgMap[cls];
+  result.style.borderColor = borderMap[cls];
+  result.innerHTML = `<div style="font-size:.9rem;line-height:1.6;">${icon} ${diagnosis}</div><div style="font-size:.72rem;color:var(--text-muted);margin-top:10px;">⚠️ هذا التحليل للمعلومات العامة فقط. لا يغني عن التشخيص الطبي المتخصص.</div>`;
+  result.classList.add('open');
+  result.scrollIntoView({behavior:'smooth'});
+}
+
+// ======================== HEALTH CALENDAR ========================
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+
+function changeCalMonth(dir){
+  calMonth += dir;
+  if(calMonth < 0){ calMonth=11; calYear--; }
+  if(calMonth > 11){ calMonth=0; calYear++; }
+  renderCalendar();
+}
+
+function getDayClass(dateStr){
+  const entry = getDiaryEntry(dateStr);
+  const hasMood = entry.mood;
+  const syms = entry.symptoms || {};
+  const total = (syms.bloating||0)+(syms.diarrhea||0)+(syms.cramps||0)+(syms.fatigue||0)+(syms.headache||0);
+  const hasFoods = entry.foods && entry.foods.length > 0;
+
+  if(!hasFoods && !hasMood && total === 0) return 'no-data';
+
+  // Use mood if available
+  if(hasMood){
+    const moodMap = {great:'great', good:'good', average:'average', hard:'hard'};
+    return moodMap[hasMood] || 'no-data';
+  }
+
+  // Otherwise use symptoms
+  if(total === 0) return 'great';
+  if(total <= 10) return 'good';
+  if(total <= 20) return 'average';
+  return 'hard';
+}
+
+function renderCalendar(){
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  document.getElementById('cal-month-label').textContent = `${months[calMonth]} ${calYear}`;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const today = fmtDate(new Date());
+  const grid = document.getElementById('cal-grid');
+
+  let html = '';
+  // Empty cells for days before month start
+  for(let i=0; i<firstDay; i++) html += '<div class="cal-day empty"></div>';
+
+  let great=0, good=0, average=0, hard=0, noData=0;
+  for(let d=1; d<=daysInMonth; d++){
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cls = getDayClass(dateStr);
+    const isToday = dateStr === today ? ' today' : '';
+    html += `<div class="cal-day ${cls}${isToday}" onclick="jumpToDiaryDate('${dateStr}')" title="${dateStr}">${d}</div>`;
+    if(cls==='great') great++; else if(cls==='good') good++;
+    else if(cls==='average') average++; else if(cls==='hard') hard++;
+    else noData++;
+  }
+  grid.innerHTML = html;
+
+  // Summary
+  const recorded = great+good+average+hard;
+  const sumEl = document.getElementById('cal-summary');
+  if(recorded === 0){
+    sumEl.innerHTML = '<div class="no-data">لا توجد بيانات مسجلة لهذا الشهر</div>';
+    return;
+  }
+  sumEl.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+      <div style="text-align:center;background:rgba(16,185,129,.1);border-radius:8px;padding:10px;">
+        <div style="font-size:1.4rem;font-weight:800;color:#10b981;">${great}</div>
+        <div style="font-size:.72rem;color:var(--text-muted);">🟢 يوم ممتاز</div>
+      </div>
+      <div style="text-align:center;background:rgba(0,212,170,.1);border-radius:8px;padding:10px;">
+        <div style="font-size:1.4rem;font-weight:800;color:var(--accent);">${good}</div>
+        <div style="font-size:.72rem;color:var(--text-muted);">🟡 يوم جيد</div>
+      </div>
+      <div style="text-align:center;background:rgba(245,158,11,.1);border-radius:8px;padding:10px;">
+        <div style="font-size:1.4rem;font-weight:800;color:#f59e0b;">${average}</div>
+        <div style="font-size:.72rem;color:var(--text-muted);">🟠 يوم متوسط</div>
+      </div>
+      <div style="text-align:center;background:rgba(239,68,68,.1);border-radius:8px;padding:10px;">
+        <div style="font-size:1.4rem;font-weight:800;color:#ef4444;">${hard}</div>
+        <div style="font-size:.72rem;color:var(--text-muted);">🔴 يوم صعب</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;font-size:.78rem;color:var(--text-muted);text-align:center;">${recorded} يوم مسجّل من أصل ${daysInMonth}</div>
+  `;
+}
+
+function jumpToDiaryDate(dateStr){
+  diaryDate = new Date(dateStr+'T12:00:00');
+  showPage('diary');
+}
+
+// ======================== TRIGGER DETECTION v2 ========================
+// Per-symptom analysis with scientific confidence scoring
+const SYMPTOM_LABELS = {
+  bloating:'💨 انتفاخ', diarrhea:'🚽 إسهال/إمساك',
+  cramps:'😣 تقلصات', fatigue:'😴 تعب', headache:'🌡️ صداع'
+};
+
+function computeConfidence(daysWithFood, daysWithSymAfterFood, daysWithoutFood, daysWithSymWithoutFood){
+  // Relative risk approach: P(sym|food) vs P(sym|no food)
+  const n1 = daysWithFood; const x1 = daysWithSymAfterFood;
+  const n2 = daysWithoutFood; const x2 = daysWithSymWithoutFood;
+  if(n1 < 2) return 0;
+  const p1 = n1 > 0 ? x1/n1 : 0;
+  const p2 = n2 > 0 ? x2/n2 : 0;
+  // If symptom never appears without food, high confidence
+  // Score = (p1 - p2) normalized, weighted by sample size
+  const diff = p1 - p2;
+  if(diff <= 0) return 0;
+  // Weight by observations (more data = more confidence)
+  const weight = Math.min(1, Math.log(n1+1) / Math.log(10));
+  const raw = diff * weight;
+  return Math.min(99, Math.round(raw * 150));
+}
+
+function analyzeTriggers(){
+  const triggersEl = document.getElementById('triggers-list');
+  const safeFoodsEl = document.getElementById('safe-foods-list');
+
+  // food → symptom → {withFood, withFoodAndSym}
+  const foodData = {}; // food → {count, perSym: {sym → {withSym, symTotal}}}
+  const globalSymDays = {bloating:0,diarrhea:0,cramps:0,fatigue:0,headache:0};
+  const foodsPerDay = [];
+  let totalDays = 0;
+
+  for(let i=0; i<90; i++){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const dateStr = fmtDate(d);
+    const entry = getDiaryEntry(dateStr);
+    if(!entry.foods || entry.foods.length === 0) continue;
+    totalDays++;
+
+    const syms = entry.symptoms || {};
+    const dayFoods = entry.foods.map(f => f.trim().toLowerCase()).filter(Boolean);
+    foodsPerDay.push({foods: dayFoods, syms});
+
+    // Global symptom frequency
+    Object.keys(globalSymDays).forEach(s => { if((syms[s]||0) > 2) globalSymDays[s]++; });
+
+    dayFoods.forEach(food => {
+      if(!foodData[food]) foodData[food] = {count:0, perSym:{}};
+      foodData[food].count++;
+      Object.keys(SYMPTOM_LABELS).forEach(sym => {
+        if(!foodData[food].perSym[sym]) foodData[food].perSym[sym] = {withSym:0, symTotal:0};
+        foodData[food].perSym[sym].symTotal += (syms[sym]||0);
+        if((syms[sym]||0) > 2) foodData[food].perSym[sym].withSym++;
+      });
+    });
+  }
+
+  if(totalDays < 5){
+    triggersEl.innerHTML = '<div class="no-data">سجّل على الأقل 5 أيام في المفكرة لاكتشاف المحفزات 📝</div>';
+    safeFoodsEl.innerHTML = '<div class="no-data" style="padding:12px;">لا توجد بيانات كافية بعد</div>';
+    return;
+  }
+
+  // Build trigger pairs: food + specific symptom
+  const triggerPairs = [];
+  const safeList = [];
+
+  Object.keys(foodData).forEach(food => {
+    const fd = foodData[food];
+    if(fd.count < 2) return;
+
+    // Days WITHOUT this food
+    const daysWithout = foodsPerDay.filter(d => !d.foods.includes(food));
+    const nWithout = daysWithout.length;
+
+    let foodHasTrigger = false;
+    Object.keys(SYMPTOM_LABELS).forEach(sym => {
+      const {withSym, symTotal} = fd.perSym[sym];
+      if(withSym === 0) return;
+
+      const symWithoutFood = daysWithout.filter(d => (d.syms[sym]||0) > 2).length;
+      const conf = computeConfidence(fd.count, withSym, nWithout, symWithoutFood);
+      if(conf < 15) return; // noise threshold
+
+      foodHasTrigger = true;
+      triggerPairs.push({
+        food, sym,
+        symLabel: SYMPTOM_LABELS[sym],
+        conf,
+        daysWithFood: fd.count,
+        daysWithSym: withSym,
+        avgIntensity: symTotal / fd.count
+      });
+    });
+
+    if(!foodHasTrigger && fd.count >= 3){
+      // Check overall symptom burden is low
+      const totalBurden = Object.values(fd.perSym).reduce((s,v)=>s+v.symTotal,0) / fd.count;
+      if(totalBurden < 3) safeList.push({food, count: fd.count});
+    }
+  });
+
+  triggerPairs.sort((a,b) => b.conf - a.conf);
+
+  if(triggerPairs.length === 0){
+    triggersEl.innerHTML = `<div class="card"><div style="font-size:.85rem;color:var(--success);text-align:center;padding:10px;">✅ لم يتم اكتشاف محفزات واضحة.<br><span style="font-size:.75rem;color:var(--text-muted);">استمر في التسجيل لمزيد من الدقة.</span></div></div>`;
+  } else {
+    unlockAchievement('trigger_found');
+
+    // Group by food for display
+    const byFood = {};
+    triggerPairs.slice(0,12).forEach(t => {
+      if(!byFood[t.food]) byFood[t.food] = [];
+      byFood[t.food].push(t);
+    });
+
+    triggersEl.innerHTML = Object.entries(byFood).slice(0,6).map(([food, pairs]) => {
+      const topConf = pairs[0].conf;
+      const confLabel = topConf >= 75 ? 'ثقة عالية' : topConf >= 50 ? 'ثقة متوسطة' : 'ثقة ضعيفة';
+      const confClass = topConf >= 75 ? 'conf-high' : topConf >= 50 ? 'conf-medium' : 'conf-low';
+      const confColor = topConf >= 75 ? '#ef4444' : topConf >= 50 ? '#f59e0b' : '#3b82f6';
+
+      const symptomsHTML = pairs.map(p => {
+        const pct = Math.min(100, p.conf);
+        return `<div style="margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <span style="font-size:.78rem;">${p.symLabel}</span>
+            <span style="font-size:.75rem;font-weight:700;color:${confColor};">${pct}%</span>
+          </div>
+          <div class="trigger-bar-wrap"><div class="trigger-bar" style="width:${pct}%;background:${confColor};"></div></div>
+          <div style="font-size:.68rem;color:var(--text-muted);margin-top:2px;">ظهر ${p.daysWithSym} من ${p.daysWithFood} مرة | متوسط الشدة: ${p.avgIntensity.toFixed(1)}/10</div>
+        </div>`;
+      }).join('');
+
+      return `<div class="trigger-card">
+        <div class="trigger-header">
+          <div class="trigger-food">🍽️ ${food}</div>
+          <div class="trigger-confidence ${confClass}">${confLabel} ${topConf}%</div>
+        </div>
+        ${symptomsHTML}
+        <div class="trigger-stats">
+          <div>📊 <strong>${pairs[0].daysWithFood}</strong> مرة مسجّلة</div>
+          <div>🔗 <strong>${pairs.length}</strong> أعراض مرتبطة</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  if(safeList.length === 0){
+    safeFoodsEl.innerHTML = '<div class="no-data" style="padding:12px;">لا توجد بيانات كافية بعد للأطعمة الآمنة</div>';
+  } else {
+    safeFoodsEl.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;padding:4px 0;">` +
+      safeList.slice(0,10).map(f=>`<div style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:16px;padding:5px 12px;font-size:.75rem;color:#10b981;">✅ ${f.food} <span style="opacity:.6;">(${f.count}×)</span></div>`).join('') + '</div>';
+  }
+}
+
+// ======================== DOCTOR REPORT ========================
+let reportPeriod = 7;
+
+function setReportPeriod(days, el){
+  reportPeriod = days;
+  document.querySelectorAll('#rep-7,#rep-14,#rep-30').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function generateReport(){
+  const profile = getProfile();
+  const inclSymptoms = document.getElementById('rep-symptoms').checked;
+  const inclMeals = document.getElementById('rep-meals').checked;
+  const inclSleepWater = document.getElementById('rep-sleep-water').checked;
+  const inclTriggers = document.getElementById('rep-triggers').checked;
+
+  const days = [];
+  for(let i=reportPeriod-1; i>=0; i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const dateStr = fmtDate(d);
+    const entry = getDiaryEntry(dateStr);
+    days.push({date: arabicDate(d), dateStr, entry});
+  }
+
+  const allergies = Object.entries(profile.allergies||{}).filter(([k,v])=>v).map(([k])=>k);
+
+  let html = `<div style="text-align:center;margin-bottom:16px;">
+    <h2 style="font-size:1.1rem;color:#1d4ed8;border-bottom:2px solid #bfdbfe;padding-bottom:8px;">التقرير الطبي الشخصي — صحتي</h2>
+    <div style="font-size:.75rem;color:#6b7280;">الفترة: آخر ${reportPeriod} أيام | تاريخ الإنشاء: ${arabicDate(new Date())}</div>
+  </div>
+
+  <h3 style="font-size:.85rem;color:#374151;margin:12px 0 6px;border-right:3px solid #3b82f6;padding-right:8px;">معلومات المريض</h3>
+  <table>
+    <tr><th>الاسم</th><td>${profile.name||'—'}</td><th>العمر</th><td>${profile.age||'—'}</td></tr>
+    <tr><th>الوزن</th><td>${profile.weight||'—'} كغ</td><th>الطول</th><td>${profile.height||'—'} سم</td></tr>
+    <tr><th colspan="2">الحساسية المعروفة</th><td colspan="2">${allergies.join('، ')||'لا يوجد'}</td></tr>
+  </table>`;
+
+  if(inclSymptoms || inclMeals || inclSleepWater){
+    html += `<h3 style="font-size:.85rem;color:#374151;margin:12px 0 6px;border-right:3px solid #10b981;padding-right:8px;">السجل اليومي</h3>
+    <table><tr>
+      <th>التاريخ</th>
+      ${inclMeals?'<th>الوجبات</th>':''}
+      ${inclSymptoms?'<th>الأعراض (0-10)</th>':''}
+      ${inclSleepWater?'<th>نوم / ماء</th>':''}
+      <th>المزاج</th>
+    </tr>`;
+
+    days.forEach(({date, entry}) => {
+      const syms = entry.symptoms || {};
+      const symStr = inclSymptoms ? Object.entries(syms).filter(([k,v])=>v>0).map(([k,v])=>`${k}:${v}`).join(', ')||'لا أعراض' : '';
+      const moodMap = {great:'😊 ممتاز', good:'🙂 جيد', average:'😐 متوسط', hard:'😞 صعب'};
+      html += `<tr>
+        <td>${date}</td>
+        ${inclMeals?`<td>${(entry.foods||[]).join('، ')||'—'}</td>`:''}
+        ${inclSymptoms?`<td style="font-size:.68rem;">${symStr}</td>`:''}
+        ${inclSleepWater?`<td>${entry.sleepHours||'—'}س / ${entry.water||0}أك</td>`:''}
+        <td>${moodMap[entry.mood]||'—'}</td>
+      </tr>`;
+    });
+    html += '</table>';
+  }
+
+  if(inclTriggers){
+    const foodSymptomSum={}, foodDayCount={}, foodDaysWithSymptoms={};
+    days.forEach(({entry})=>{
+      if(!entry.foods || !entry.foods.length) return;
+      const syms = entry.symptoms || {};
+      const total = (syms.bloating||0)+(syms.diarrhea||0)+(syms.cramps||0)+(syms.fatigue||0)+(syms.headache||0);
+      entry.foods.forEach(food=>{
+        const k = food.trim().toLowerCase();
+        foodDayCount[k] = (foodDayCount[k]||0)+1;
+        foodSymptomSum[k] = (foodSymptomSum[k]||0)+total;
+        if(total>5) foodDaysWithSymptoms[k] = (foodDaysWithSymptoms[k]||0)+1;
+      });
+    });
+    const suspected = Object.keys(foodDayCount).filter(f=>foodDayCount[f]>=2&&(foodDaysWithSymptoms[f]||0)/foodDayCount[f]>=0.4);
+    if(suspected.length > 0){
+      html += `<h3 style="font-size:.85rem;color:#374151;margin:12px 0 6px;border-right:3px solid #ef4444;padding-right:8px;">الأطعمة المشتبه بها كمحفزات</h3>
+      <table><tr><th>الطعام</th><th>عدد مرات التناول</th><th>مرات ظهور الأعراض</th><th>نسبة الارتباط</th></tr>`;
+      suspected.forEach(f=>{
+        const ratio = Math.round(((foodDaysWithSymptoms[f]||0)/foodDayCount[f])*100);
+        html += `<tr><td>${f}</td><td>${foodDayCount[f]}</td><td>${foodDaysWithSymptoms[f]||0}</td><td>${ratio}%</td></tr>`;
+      });
+      html += '</table>';
+    }
+  }
+
+  html += `<div style="margin-top:16px;padding:10px;background:#fef3c7;border-radius:6px;font-size:.72rem;color:#92400e;line-height:1.5;">
+    ⚠️ هذا التقرير مُنشأ تلقائياً لأغراض المتابعة الصحية الشخصية فقط. لا يُغني عن الفحص الطبي المتخصص والتشخيص الدقيق من قبل الطبيب.
+  </div>`;
+
+  const preview = document.getElementById('report-preview');
+  preview.innerHTML = html;
+  preview.classList.add('open');
+  preview.scrollIntoView({behavior:'smooth'});
+  unlockAchievement('doctor_report');
+  toast('✅ تم إنشاء التقرير');
+}
+
+function printReport(){
+  generateReport();
+  setTimeout(()=>{
+    const content = document.getElementById('report-preview').innerHTML;
+    const win = window.open('','_blank');
+    win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>التقرير الطبي - صحتي</title><style>body{font-family:Arial,sans-serif;direction:rtl;padding:20px;font-size:12px;}h2{color:#1d4ed8;border-bottom:2px solid #bfdbfe;padding-bottom:6px;}h3{color:#374151;border-right:3px solid #3b82f6;padding-right:8px;}table{width:100%;border-collapse:collapse;margin:8px 0;}th,td{border:1px solid #e5e7eb;padding:5px 8px;text-align:right;}th{background:#f3f4f6;}@media print{body{padding:10px;}}</style></head><body>${content}</body></html>`);
+    win.document.close();
+    setTimeout(()=>win.print(), 500);
+  }, 300);
+}
+
+// ======================== ACHIEVEMENTS ========================
+function getUnlocked(){ return sg('achievements') || []; }
+function unlockAchievement(id){
+  const unlocked = getUnlocked();
+  if(unlocked.includes(id)) return;
+  unlocked.push(id);
+  ss('achievements', unlocked);
+  const ach = ACHIEVEMENTS_DATA.find(a=>a.id===id);
+  if(ach){ toast(`🏆 إنجاز جديد: ${ach.title} (+${ach.points} نقطة!)`); }
+  renderLatestAchievements();
+}
+
+function checkStreakAchievements(){
+  let streak=0;
+  for(let i=0;i<90;i++){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const e=getDiaryEntry(fmtDate(d));
+    if(e.foods?.length||Object.values(e.symptoms||{}).some(v=>v>0)) streak++;
+    else break;
+  }
+  if(streak>=7) unlockAchievement('week_streak');
+  if(streak>=30) unlockAchievement('month_streak');
+}
+
+function renderAchievements(){
+  const unlocked = getUnlocked();
+  const totalPoints = ACHIEVEMENTS_DATA.filter(a=>unlocked.includes(a.id)).reduce((sum,a)=>sum+a.points,0);
+  document.getElementById('total-points').textContent = totalPoints;
+  const list = document.getElementById('achievements-list');
+  list.innerHTML = ACHIEVEMENTS_DATA.map(a=>{
+    const isUnlocked = unlocked.includes(a.id);
+    return `<div class="achievement ${isUnlocked?'unlocked':'ach-locked'}">
+      <div class="ach-icon">${a.icon}</div>
+      <div>
+        <div class="ach-title">${a.title} <span style="font-size:.7rem;color:var(--accent3);">+${a.points}pt</span></div>
+        <div class="ach-desc">${a.desc}</div>
+        ${isUnlocked?'<div style="font-size:.7rem;color:var(--success);margin-top:3px;">✅ تم الإنجاز</div>':'<div style="font-size:.7rem;color:var(--text-dim);margin-top:3px;">🔒 لم يُفتح بعد</div>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderLatestAchievements(){
+  const unlocked = getUnlocked();
+  const el = document.getElementById('latest-achievements');
+  if(!el) return;
+  const recent = ACHIEVEMENTS_DATA.filter(a=>unlocked.includes(a.id)).slice(-3);
+  if(!recent.length){ el.innerHTML='<div class="no-data">أكمل مهامك لفتح الإنجازات 🏆</div>'; return; }
+  el.innerHTML = recent.map(a=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);"><span style="font-size:1.5rem;">${a.icon}</span><div><div style="font-size:.82rem;font-weight:600;">${a.title}</div><div style="font-size:.7rem;color:var(--text-muted);">${a.desc}</div></div><div style="margin-right:auto;font-size:.75rem;color:var(--accent3);font-weight:700;">+${a.points}</div></div>`).join('');
+}
+
+// ======================== PROFILE ========================
+function buildAllergyToggles(){
+  const container = document.getElementById('allergy-toggles');
+  const profile = getProfile();
+  const allergies = profile.allergies || {};
+  container.innerHTML = ALLERGEN_TYPES.map(a=>`
+    <div class="toggle-row">
+      <span style="font-size:.85rem;">${a.label}</span>
+      <label class="toggle">
+        <input type="checkbox" id="allergy-${a.id}" ${allergies[a.id]?'checked':''}>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  `).join('');
+}
+
+function loadProfile(){
+  const p = getProfile();
+  if(p.name) document.getElementById('p-name').value=p.name;
+  if(p.age) document.getElementById('p-age').value=p.age;
+  if(p.weight) document.getElementById('p-weight').value=p.weight;
+  if(p.height) document.getElementById('p-height').value=p.height;
+  if(p.apikey) document.getElementById('p-apikey').value=p.apikey;
+  buildAllergyToggles();
+}
+
+function saveProfile(){
+  const allergies = {};
+  ALLERGEN_TYPES.forEach(a=>{ const el=document.getElementById('allergy-'+a.id); if(el) allergies[a.id]=el.checked; });
+  const p = {
+    name: document.getElementById('p-name').value,
+    age: document.getElementById('p-age').value,
+    weight: document.getElementById('p-weight').value,
+    height: document.getElementById('p-height').value,
+    apikey: document.getElementById('p-apikey').value,
+    allergies
+  };
+  ss('profile', p);
+  if(p.name) document.getElementById('profile-name-display').textContent=p.name;
+  toast('✅ تم حفظ الملف الصحي');
+  unlockAchievement('profile_complete');
+  renderDashboard();
+}
+
+function clearAllData(){
+  if(!confirm('هل أنت متأكد من مسح جميع البيانات؟')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith(STORAGE)).forEach(k=>localStorage.removeItem(k));
+  toast('🗑 تم مسح البيانات');
+  renderDashboard();
+}
+
+// ======================== PWA INSTALL ========================
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('pwa-install-btn');
+  if(btn) btn.style.display = 'flex';
+});
+
+async function installPWA(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const result = await deferredPrompt.userChoice;
+  if(result.outcome === 'accepted'){
+    toast('✅ تم تثبيت التطبيق على شاشتك الرئيسية!');
+    unlockAchievement('pwa_install');
+  }
+  deferredPrompt = null;
+  const btn = document.getElementById('pwa-install-btn');
+  if(btn) btn.style.display = 'none';
+}
+
+window.addEventListener('appinstalled', () => {
+  toast('🎉 صحتي تم تثبيته بنجاح!');
+});
+
+// Offline indicator
+window.addEventListener('online', () => toast('🟢 عدت للإنترنت'));
+window.addEventListener('offline', () => toast('🔴 أنت الآن أوفلاين — التطبيق يعمل بشكل طبيعي'));
+
+// ======================== INIT ========================
+window.addEventListener('DOMContentLoaded', ()=>{
+  buildAllergyToggles();
+  renderDiaryPage();
+  renderRecipes();
+  renderSymptomList();
+  renderRecentChecks();
+  renderAchievements();
+  renderLatestAchievements();
+  renderCalendar();
+  renderWaterCups();
+});
+</script>
+</body>
+</html>
